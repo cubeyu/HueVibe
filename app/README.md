@@ -1,4 +1,4 @@
-# 应用壳（M1）
+# 应用壳（M4 骨架）
 
 两条桌面壳共用 `../shared/web/` 前端与 `../shared/contract/` 契约，**不复制前端资源**。
 前端业务代码只依赖 `window.LSBridge`；壳内桥 `window.__huevibeBridge` 由各轨适配层注入，
