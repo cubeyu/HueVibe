@@ -1,0 +1,16 @@
+# ---- Internal working traces (not published) ----
+audit-partitions/
+原型审计报告.md
+双栈分支开发方案.md
+probe_report.js
+general/
+prototype-images/
+LightSwitch-画布预览.html
+
+# Local unreferenced asset (full donation poster; the plate used by the prototype is kept)
+assets/reward-qrcode.png
+
+# OS / editor
+Thumbs.db
+.DS_Store
+*.swp

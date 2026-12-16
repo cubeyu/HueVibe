@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://huevibe.local/shared/contract/settings.schema.json",
+  "title": "随光 HueVibe AppSettings",
+  "description": "配置模型（兼容旧 config.json）。读取旧配置时适配层按白名单映射已知字段、容忍遗留键；落盘只写 schema 内已知字段，未知键不进入持久化模型。字段口径对齐《双栈分支开发方案》第 4 节。",
+  "$comment": "旧 config.json 兼容：sunrise_offset / sunset_offset 为 snake_case 旧字段，读取容忍；其余字段为 camelCase。顶层允许未知键以兼容遗留配置；适配层按白名单取已知字段，落盘仅写 schema 内字段，未知键不持久化。新增护眼 / 亮度 / 休息 / 挂起 / 语言字段在旧配置缺失时按 default 取值。",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "scheduleMode": {
+      "type": "integer",
+      "default": 0,
+      "enum": [0, 1, 2, 3],
+      "description": "调度模式：Off=0 / FixedHours=1 / SunsetToSunrise=2 / FollowNightLight=3"
+    },
+    "changeSystem": {
+      "type": "boolean",
+      "default": false,
+      "description": "是否切换系统主题"
+    },
+    "changeApps": {
+      "type": "boolean",
+      "default": false,
+      "description": "是否切换应用主题"
+    },
+    "lightTime": {
+      "type": "integer",
+      "default": 480,
+      "minimum": 0,
+      "maximum": 1439,
+      "description": "浅色时刻（分钟，0–1439）"
+    },
+    "darkTime": {
+      "type": "integer",
+      "default": 1200,
+      "minimum": 0,
+      "maximum": 1439,
+      "description": "深色时刻（分钟，0–1439）"
+    },
+    "latitude": {
+      "type": "string",
+      "default": "39.9",
+      "description": "纬度（太阳计算）"
+    },
+    "longitude": {
+      "type": "string",
+      "default": "116.4",
+      "description": "经度（太阳计算）"
+    },
+    "sunrise_offset": {
+      "type": "integer",
+      "default": 0,
+      "description": "日出偏移（分钟，snake_case 旧字段）"
+    },
+    "sunset_offset": {
+      "type": "integer",
+      "default": 0,
+      "description": "日落偏移（分钟，snake_case 旧字段）"
+    },
+    "changeWallpaper": {
+      "type": "boolean",
+      "default": false,
+      "description": "是否切换壁纸"
+    },
+    "lightWallpaper": {
+      "type": "string",
+      "default": "",
+      "description": "浅色壁纸路径"
+    },
+    "darkWallpaper": {
+      "type": "string",
+      "default": "",
+      "description": "深色壁纸路径"
+    },
+    "wallpaperPosition": {
+      "type": "integer",
+      "default": 0,
+      "enum": [0, 1, 2, 3, 4, 5],
+      "description": "壁纸位置：Center=0 / Tile=1 / Stretch=2 / Fit=3 / Fill=4 / Span=5"
+    },
+    "runAtStartup": {
+      "type": "boolean",
+      "default": false,
+      "description": "开机自启"
+    },
+    "minimizeToTray": {
+      "type": "boolean",
+      "default": true,
+      "description": "最小化到托盘"
+    },
+    "closeToTray": {
+      "type": "boolean",
+      "default": true,
+      "description": "关闭到托盘"
+    },
+    "hotkeyEnabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "全局热键开关"
+    },
+    "checkForUpdates": {
+      "type": "boolean",
+      "default": true,
+      "description": "启动检查更新"
+    },
+    "eyecareEnabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "护眼色温开关"
+    },
+    "eyecarePreset": {
+      "type": "string",
+      "default": "reading",
+      "enum": ["night", "reading", "office"],
+      "description": "色温预设：night=夜间暖 / reading=阅读柔 / office=办公自然"
+    },
+    "eyecareTemperature": {
+      "type": "integer",
+      "default": 42,
+      "minimum": 0,
+      "maximum": 100,
+      "description": "色温强度（0–100，偏暖程度）"
+    },
+    "brightnessEnabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "亮度跟随开关；台式显示器受硬件限制时可降级"
+    },
+    "brightnessDayTarget": {
+      "type": "integer",
+      "default": 80,
+      "minimum": 0,
+      "maximum": 100,
+      "description": "白天亮度目标（0–100）"
+    },
+    "brightnessNightTarget": {
+      "type": "integer",
+      "default": 35,
+      "minimum": 0,
+      "maximum": 100,
+      "description": "夜间亮度目标（0–100）"
+    },
+    "breakEnabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "定时休息提醒开关；只提醒不锁屏"
+    },
+    "breakMode": {
+      "type": "string",
+      "default": "20-20-20",
+      "enum": ["20-20-20", "pomodoro"],
+      "description": "提醒模式：20-20-20 远眺 / pomodoro 番茄钟"
+    },
+    "breakIntervalMinutes": {
+      "type": "integer",
+      "default": 45,
+      "minimum": 1,
+      "maximum": 180,
+      "description": "番茄钟时长（分钟）；默认 45，20-20-20 模式下不使用"
+    },
+    "suspendEnabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "暂停挂起开关：临时退出调度，到时自动恢复"
+    },
+    "suspendDurationMinutes": {
+      "type": "integer",
+      "default": 60,
+      "enum": [15, 60, 240],
+      "description": "挂起时长（分钟）：15 / 60（1 小时）/ 240（4 小时）"
+    },
+    "language": {
+      "type": "string",
+      "default": "system",
+      "enum": ["zh", "en", "system"],
+      "description": "界面语言：zh 简体中文 / en 英语 / system 跟随系统"
+    }
+  },
+  "default": {
+    "scheduleMode": 0,
+    "changeSystem": false,
+    "changeApps": false,
+    "lightTime": 480,
+    "darkTime": 1200,
+    "latitude": "39.9",
+    "longitude": "116.4",
+    "sunrise_offset": 0,
+    "sunset_offset": 0,
+    "changeWallpaper": false,
+    "lightWallpaper": "",
+    "darkWallpaper": "",
+    "wallpaperPosition": 0,
+    "runAtStartup": false,
+    "minimizeToTray": true,
+    "closeToTray": true,
+    "hotkeyEnabled": true,
+    "checkForUpdates": true,
+    "eyecareEnabled": false,
+    "eyecarePreset": "reading",
+    "eyecareTemperature": 42,
+    "brightnessEnabled": false,
+    "brightnessDayTarget": 80,
+    "brightnessNightTarget": 35,
+    "breakEnabled": false,
+    "breakMode": "20-20-20",
+    "breakIntervalMinutes": 45,
+    "suspendEnabled": false,
+    "suspendDurationMinutes": 60,
+    "language": "system"
+  }
+}
