@@ -3,17 +3,18 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"sync"
 
 	"github.com/jchv/go-webview2"
 )
 
-// adapter 是 MyGo 轨的壳命令适配器（M1 占位）。
+// adapter 是 MyGo 轨的壳命令适配器。
 // 命令名 / 载荷 / 返回对齐 shared/contract/commands.md、events.md、bridge.d.ts。
 //
-// M1 边界：配置读写在内存中镜像 schema 默认值；系统主题、色温、亮度、壁纸、提醒、
-// 自启、热键、更新安装均未接真实系统 API，返回契约形状的演示结果，不伪造系统效果。
-// 真实系统接触面在 M2 起按契约逐步替换（主题注册表为第一条闭环）。
+// M2 边界：仅「系统主题深浅切换」接真实 Windows 注册表（Apps/SystemUsesLightTheme）；
+// 色温、亮度、壁纸、提醒、挂起、自启、热键、更新安装仍未接真实系统 API，返回契约
+// 形状的占位结果，不伪造系统效果。配置读写在内存中镜像 schema 默认值，未落盘持久化。
 type adapter struct {
 	wv       webview2.WebView
 	mu       sync.Mutex
@@ -111,24 +112,47 @@ func (a *adapter) invoke(cmd string, raw json.RawMessage) (map[string]any, error
 		return cloneSettings(a.settings), nil
 
 	case "appearance.apply":
-		// M1 占位：未写系统注册表；M2 接入 Windows 主题深浅切换后回填。
+		// M2 首条真实链路：读写 Windows 主题注册表（Apps/SystemUsesLightTheme）。
+		// auto 不强制写入，仅读回当前系统主题；其余能力仍为占位。
 		mode := strPayload(payload, "mode", "auto")
-		system := "dark"
-		if mode == "light" {
-			system = "light"
-		} else if mode == "dark" {
-			system = "dark"
+		switch mode {
+		case "light":
+			if err := applyTheme(true); err != nil {
+				return nil, err
+			}
+		case "dark":
+			if err := applyTheme(false); err != nil {
+				return nil, err
+			}
+		default:
+			mode = "auto"
 		}
-		a.lastTheme = system
-		return map[string]any{"mode": mode, "system": system, "apps": system}, nil
+		appsLight, sysLight, err := readTheme()
+		if err != nil {
+			return nil, err
+		}
+		apps := themeName(appsLight)
+		system := themeName(sysLight)
+		a.lastTheme = apps
+		a.emit("theme-changed", map[string]any{"system": system, "apps": apps})
+		a.emit("tray-quick-toggle", map[string]any{"mode": mode, "system": system, "apps": apps})
+		return map[string]any{"mode": mode, "system": system, "apps": apps}, nil
 
 	case "appearance.toggle":
-		next := "light"
-		if a.lastTheme == "light" {
-			next = "dark"
+		// 读回当前应用主题并翻转，写注册表后回推事件。
+		appsLight, _, err := readTheme()
+		if err != nil {
+			return nil, err
 		}
-		a.lastTheme = next
-		return map[string]any{"mode": next}, nil
+		next := !appsLight
+		if err := applyTheme(next); err != nil {
+			return nil, err
+		}
+		mode := themeName(next)
+		a.lastTheme = mode
+		a.emit("theme-changed", map[string]any{"system": mode, "apps": mode})
+		a.emit("tray-quick-toggle", map[string]any{"mode": mode, "system": mode, "apps": mode})
+		return map[string]any{"mode": mode}, nil
 
 	case "schedule.now":
 		return map[string]any{
@@ -215,6 +239,25 @@ func (a *adapter) invoke(cmd string, raw json.RawMessage) (map[string]any, error
 	}
 
 	return nil, errors.New("unknown bridge command: " + cmd)
+}
+
+// emit 经预载的 window.__huevibeEmit 向后端订阅者广播事件（对齐 events.md）。
+func (a *adapter) emit(event string, payload any) {
+	if a.wv == nil {
+		return
+	}
+	b, err := json.Marshal(payload)
+	if err != nil {
+		return
+	}
+	a.wv.Eval(fmt.Sprintf(`window.__huevibeEmit(%q, %s);`, event, string(b)))
+}
+
+func themeName(light bool) string {
+	if light {
+		return "light"
+	}
+	return "dark"
 }
 
 func strPayload(p map[string]any, key, fallback string) string {

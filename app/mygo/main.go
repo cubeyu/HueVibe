@@ -9,6 +9,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/url"
@@ -19,6 +20,11 @@ import (
 )
 
 func main() {
+	// CLI 入口（commands.md）：不经过前端窗口，直接执行主题切换；其余子命令占位。
+	if handleCLI(os.Args[1:]) {
+		return
+	}
+
 	entry, err := resolveWebEntry()
 	if err != nil {
 		log.Fatalf("找不到共享前端 shared/web/index.html：%v", err)
@@ -80,6 +86,49 @@ func fileURL(path string) (string, error) {
 		return "", err
 	}
 	return (&url.URL{Scheme: "file", Path: filepath.ToSlash(abs)}).String(), nil
+}
+
+// handleCLI 处理无界面子命令；返回 true 表示已消费参数、无需开窗。
+func handleCLI(args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	switch args[0] {
+	case "--apply", "--apply-light", "--apply-dark":
+		mode := "dark"
+		if args[0] == "--apply-light" || (len(args) > 1 && args[1] == "light") {
+			mode = "light"
+		}
+		if err := applyTheme(mode == "light"); err != nil {
+			log.Fatalf("apply theme 失败：%v", err)
+		}
+		appsLight, sysLight, _ := readTheme()
+		writeJSON(map[string]any{"mode": mode, "system": themeName(sysLight), "apps": themeName(appsLight)})
+		return true
+
+	case "--toggle":
+		appsLight, _, err := readTheme()
+		if err != nil {
+			log.Fatalf("read theme 失败：%v", err)
+		}
+		next := !appsLight
+		if err := applyTheme(next); err != nil {
+			log.Fatalf("apply theme 失败：%v", err)
+		}
+		writeJSON(map[string]any{"mode": themeName(next)})
+		return true
+
+	case "--startup":
+		// M4 系统集成：写/删 HKCU\…\Run 自启项，当前占位不伪造结果。
+		writeJSON(map[string]any{"ok": false, "reason": "not-implemented-m4"})
+		return true
+	}
+	return false
+}
+
+func writeJSON(v any) {
+	b, _ := json.Marshal(v)
+	fmt.Println(string(b))
 }
 
 // bridgePreloadJS 注入壳内桥对象；命令面经绑定函数 __huevibeInvoke 往返，

@@ -69,6 +69,21 @@
 - 语言跟随系统；可加 `?lang=zh` / `?lang=en` 覆盖。中文显示**随光**，英文显示 **HueVibe**。
 - `LightSwitch-Tauri原型.html` 为遗留单文件参考，不再作为新源。
 
+## 运行桌面壳（原型）
+
+两条壳轨位于 `app/`，共用 `shared/web/`，不复制前端资源：
+
+- **Go 轨（`app/mygo/`）** — Windows 可运行。M2 唯一接通真实系统的链路是系统主题深浅切换
+  （注册表 `AppsUseLightTheme` / `SystemUsesLightTheme`）；其余能力保持 mock 占位。
+  - 前置：Go 1.27+、WebView2 运行时。
+  - 开窗：`cd app/mygo; go run .`
+  - 命令行：`go run . --apply light|dark`、`go run . --toggle`。
+  - 原型基线（包体 / 内存 / 启动耗时）见 `app/mygo/README.md`。
+- **Tauri v2 轨（`app/tauri/`）** — 仅骨架；MSVC Rust 工具链下可构建并加载共享前端，
+  命令分发为占位，待 M3 起逐步接入。
+
+基线数字为原型（mock 态）实测，非发布版指标。
+
 ## 服务契约
 
 `shared/contract/` 为两条桌面栈共用的框架中立契约：
@@ -131,6 +146,7 @@ M5 按包体、内存占用、启动速度、稳定性实测对比后再定主�
 │   ├── js/vines.js               # 捐赠卡像素花藤数据
 │   └── assets/                   # 引用素材（与根 assets 对齐，避免重复维护）
 ├── shared/contract/              # 框架中立的配置 / 命令 / 事件 / bridge 类型
+├── app/                          # 桌面壳：mygo/（Go WebView2）、tauri/（Tauri v2 骨架）
 ├── LightSwitch-Tauri原型.html    # 遗留单文件参考（非新源）
 ├── LICENSE                      # MIT 协议
 ├── CONTRIBUTING.md               # 贡献指南
