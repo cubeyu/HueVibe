@@ -92,6 +92,7 @@ export interface CommandReturnMap {
   "update.install": { started: boolean };
   "app.quit": void;
   "app.openMainWindow": void;
+  "app.toggleTrayPanel": void;
   "app.openExternal": void;
   "eyecare.preset": { ok: boolean; preset: EyecarePreset };
   "eyecare.setTemperature": { ok: boolean; enabled: boolean; temperature: number };
