@@ -13,13 +13,18 @@
 - **护眼优先** — 夜间暖色档位、20-20-20 / 番茄钟休息提醒（只提醒、不锁屏），色敏感工作可临时挂起调度。
 - **托盘优先** — 托盘速切浅色 / 深色 / 自动 / 护眼；主窗口按需打开。
 
-## 预览
+## 画廊
 
-| 深色 | 浅色 |
-|---|---|
-| ![随光 液态玻璃 深色](./docs/screenshots/liquid-dark.png) | ![随光 液态玻璃 浅色](./docs/screenshots/liquid-light.png) |
+原型内置四套视觉语言，深浅各一：
 
-*液态玻璃风格：设置主窗口 + 托盘速调卡。*
+| 风格 | 深色 | 浅色 |
+|---|---|---|
+| Fluent 亚克力 | ![Fluent 深色](./docs/screenshots/style-fluent-dark.png) | ![Fluent 浅色](./docs/screenshots/style-fluent-light.png) |
+| Tactile 轻拟物 | ![Tactile 深色](./docs/screenshots/style-tactile-dark.png) | ![Tactile 浅色](./docs/screenshots/style-tactile-light.png) |
+| Liquid Glass 液态玻璃 | ![液态玻璃 深色](./docs/screenshots/liquid-dark.png) | ![液态玻璃 浅色](./docs/screenshots/liquid-light.png) |
+| Pixel 像素方块 | ![Pixel 深色](./docs/screenshots/style-mc-dark.png) | ![Pixel 浅色](./docs/screenshots/style-mc-light.png) |
+
+*设置主窗口 + 托盘速调卡；原型状态，后端未接入。*
 
 ## MVP 功能清单
 
@@ -40,10 +45,26 @@
 - **Liquid Glass 液态玻璃** — 通透折射、边缘高光、分层 sheen。
 - **Pixel 像素方块** — 直角、等宽字体、绿色强调色。
 
+## 竞品对比
+
+仅定性对比；不为随光宣称实测包体 / 内存数字。下表 <10 MB / <30 MB 为设计**目标**，非实测值。
+
+| 维度 | 随光 HueVibe | f.lux | 国产护眼宝类 |
+|---|---|---|---|
+| 平台 | Windows（目标平台，其他平台暂不规划） | 跨平台 | 以 Windows 为主 |
+| 主题深浅调度 | 支持——按日出日落或固定时段 | 以色温为主，不切换系统主题 | 多为部分支持 |
+| 护眼色温 | 支持——预设档位，与调度联动 | 支持，核心功能 | 常见 |
+| 亮度跟随 | 支持——白天 / 夜间目标；台式显示器无可控路径时降级 | 有限 | 不一 |
+| 休息提醒 | 支持——20-20-20 / 番茄钟，只提醒不锁屏 | 无内置休息提醒 | 常见 |
+| 轻量承诺 | 目标：安装包 <10 MB、空闲内存 <30 MB（目标，非实测） | — | 安装包普遍偏重 |
+| 隐私与捆绑 | 无广告、无捆绑、不收集不必要数据 | 商业软件，闭源 | 不一，部分带捆绑 / 广告 |
+| 开源 | MIT 协议，源码可见 | 闭源 | 多为闭源 |
+
 ## 预览原型
 
 仓库当前为高保真前端原型（原生 HTML/CSS/JS，无框架）：
 
+- **在线预览**：https://aka.doubaocdn.com/s/xlDutq1rT0 —— v16 液态玻璃基线的托管 HTML 原型；后端未接入，演示数据仅作示意。
 - 浏览器直接打开 `LightSwitch-Tauri原型.html`。
 - 语言跟随系统；可加 `?lang=zh` / `?lang=en` 覆盖。中文显示**随光**，英文显示 **HueVibe**。
 
@@ -101,14 +122,22 @@ M5 按包体、内存占用、启动速度、稳定性实测对比后再定主�
 ```
 .
 ├── LightSwitch-Tauri原型.html   # 高保真原型源码
+├── LICENSE                     # MIT 协议
+├── CONTRIBUTING.md             # 贡献指南
 ├── assets/                     # 原型素材（图标、赞赏码面）
 ├── shared/contract/            # 框架中立的配置 / 命令 / 事件 / bridge 类型
-└── docs/screenshots/           # 预览截图
+└── docs/screenshots/           # 画廊截图
 ```
 
 ## 协议
 
-首个正式发布前再选定开源协议。
+基于 MIT 协议开源，详见 [LICENSE](./LICENSE)。
+
+## 仓库社交预览
+
+`docs/social-preview.png`（1280×640）为备好的横幅图。GitHub 未提供社交预览图上传接口，需手动添加：**仓库 → Settings → General → Social preview → Upload an image**，选择 `docs/social-preview.png`。
+
+仓库 topics 同样在 **Settings → Topics** 手动填写，建议标签：`eye-care`、`night-mode`、`blue-light-filter`、`light-dark-mode`、`windows`、`tray`、`tauri`、`prototype`。
 
 ## 支持
 

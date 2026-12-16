@@ -13,13 +13,18 @@ Most eye-care tools either pile on features, ship heavy installers with bundled 
 - **Eye-care first** — warm-at-night presets, 20-20-20 / Pomodoro break reminders (reminder only, never locks the screen), and a suspend mode for color-sensitive work.
 - **Tray-first** — quick light / dark / auto / eye-care switch from the tray; the main window stays optional.
 
-## Screenshots
+## Gallery
 
-| Dark | Light |
-|---|---|
-| ![HueVibe liquid dark](./docs/screenshots/liquid-dark.png) | ![HueVibe liquid light](./docs/screenshots/liquid-light.png) |
+Four built-in visual languages, each shown in dark and light:
 
-*Liquid Glass style, settings window + tray quick card.*
+| Style | Dark | Light |
+|---|---|---|
+| Fluent (acrylic) | ![Fluent dark](./docs/screenshots/style-fluent-dark.png) | ![Fluent light](./docs/screenshots/style-fluent-light.png) |
+| Tactile (light skeuomorphic) | ![Tactile dark](./docs/screenshots/style-tactile-dark.png) | ![Tactile light](./docs/screenshots/style-tactile-light.png) |
+| Liquid Glass | ![Liquid Glass dark](./docs/screenshots/liquid-dark.png) | ![Liquid Glass light](./docs/screenshots/liquid-light.png) |
+| Pixel (square blocks) | ![Pixel dark](./docs/screenshots/style-mc-dark.png) | ![Pixel light](./docs/screenshots/style-mc-light.png) |
+
+*Settings window + tray quick card. Prototype state; backend not connected.*
 
 ## MVP features
 
@@ -40,10 +45,26 @@ Four built-in visual languages, switchable in the prototype:
 - **Liquid Glass** — translucent refraction, edge highlights, layered sheen.
 - **Pixel** — square corners, monospace, green accent.
 
+## How it compares
+
+Qualitative comparison only; no measured bundle-size or memory figures are claimed for HueVibe. The <10 MB / <30 MB figures below are design **targets**, not measured results.
+
+| Dimension | HueVibe | f.lux | Generic Chinese eye-care tools |
+|---|---|---|---|
+| Platform | Windows (target; other platforms not planned yet) | Cross-platform | Mostly Windows |
+| Theme light/dark scheduling | Yes — follows sunrise–sunset or fixed hours | Color-temperature focused; does not switch the OS theme | Often partial |
+| Eye-care color temperature | Yes — presets, linked to the schedule | Yes, core feature | Common |
+| Brightness follow | Yes — day/night targets; degrades on desktop monitors without a controllable path | Limited | Varies |
+| Break reminders | Yes — 20-20-20 / Pomodoro, reminder only, never locks the screen | No built-in break reminder | Common |
+| Lightweight promise | Target: installer <10 MB, idle memory <30 MB (target, not measured) | — | Installers generally heavier |
+| Privacy & bundle | No ads, no bundled software, minimal data collection | Commercial, closed source | Varies; some carry bundles or ads |
+| Open source | MIT, source available | Closed source | Mostly closed source |
+
 ## Try the prototype
 
 The repository currently ships a high-fidelity frontend prototype (plain HTML/CSS/JS, no framework):
 
+- **Online preview**: https://aka.doubaocdn.com/s/xlDutq1rT0 — a hosted HTML prototype of the v16 Liquid Glass baseline. The backend is not connected; demo figures are illustrative.
 - Open `LightSwitch-Tauri原型.html` in a browser.
 - Language follows the system locale; append `?lang=zh` or `?lang=en` to override. Chinese shows **随光**, English shows **HueVibe**.
 
@@ -101,14 +122,22 @@ This is a high-fidelity frontend prototype. Backend scheduling, color temperatur
 ```
 .
 ├── LightSwitch-Tauri原型.html   # High-fidelity prototype source
-├── assets/                     # Prototype assets (icons, reward QR plate)
-├── shared/contract/            # Framework-neutral settings / commands / events / bridge types
-└── docs/screenshots/           # Preview screenshots
+├── LICENSE                      # MIT license
+├── CONTRIBUTING.md               # Contribution guide
+├── assets/                      # Prototype assets (icons, reward QR plate)
+├── shared/contract/              # Framework-neutral settings / commands / events / bridge types
+└── docs/screenshots/             # Gallery screenshots
 ```
 
 ## License
 
-License is to be chosen before the first release.
+Released under the MIT License. See [LICENSE](./LICENSE).
+
+## Repository social preview
+
+`docs/social-preview.png` (1280×640) is the prepared banner. GitHub has no API for the social preview image, so add it manually: **Repository → Settings → General → Social preview → Upload an image**, and choose `docs/social-preview.png`.
+
+Repository topics are also set manually under **Settings → Topics**; suggested tags: `eye-care`, `night-mode`, `blue-light-filter`, `light-dark-mode`, `windows`, `tray`, `tauri`, `prototype`.
 
 ## Support
 
