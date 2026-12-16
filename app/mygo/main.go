@@ -1,0 +1,113 @@
+// 随光 HueVibe · MyGo 轨 M1 最小壳（占位）
+//
+// 目标框架为 Go + MyGo；该 SDK 在本机被合规拦截，按阶段 2 mandate 不直连重试。
+// 当前先用纯 Go 的 WebView2 绑定（jchv/go-webview2，无 CGO、复用系统 WebView2 运行时）
+// 出可运行窗口。MyGo 适配器待 SDK 可用后整体替换，本文件不编造任何 MyGo API 调用。
+//
+// 窗口加载共享前端 shared/web/index.html；桥探测到壳内桥（window.__huevibeBridge）
+// 走壳命令，否则前端 bridge.js 自动回退浏览器 mock。
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/url"
+	"os"
+	"path/filepath"
+
+	"github.com/jchv/go-webview2"
+)
+
+func main() {
+	entry, err := resolveWebEntry()
+	if err != nil {
+		log.Fatalf("找不到共享前端 shared/web/index.html：%v", err)
+	}
+	entryURL, err := fileURL(entry)
+	if err != nil {
+		log.Fatalf("前端路径转 URL 失败：%v", err)
+	}
+
+	wv := webview2.NewWithOptions(webview2.WebViewOptions{
+		Debug: false,
+		WindowOptions: webview2.WindowOptions{
+			Title:  "随光 HueVibe",
+			Width:  1280,
+			Height: 860,
+			Center: true,
+		},
+	})
+	if wv == nil {
+		log.Fatal("创建 WebView2 窗口失败（确认系统已安装 WebView2 运行时）")
+	}
+	defer wv.Destroy()
+
+	adapter := newAdapter(wv)
+
+	// 预载桥：必须在页面脚本之前执行（Init 保证早于 onload）。
+	wv.Init(bridgePreloadJS)
+	_ = wv.Bind("__huevibeInvoke", adapter.invoke)
+
+	wv.Navigate(entryURL)
+	wv.Run()
+}
+
+// resolveWebEntry 从工作目录向上逐级查找 shared/web/index.html，
+// 兼容从仓库根 `go run ./app/mygo` 与从可执行文件所在目录启动两种位置。
+func resolveWebEntry() (string, error) {
+	cwd, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	dir := cwd
+	for i := 0; i < 8; i++ {
+		candidate := filepath.Join(dir, "shared", "web", "index.html")
+		if _, statErr := os.Stat(candidate); statErr == nil {
+			return filepath.Abs(candidate)
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
+	}
+	return "", fmt.Errorf("未在 %q 及其上级目录找到 shared/web/index.html", cwd)
+}
+
+func fileURL(path string) (string, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return "", err
+	}
+	return (&url.URL{Scheme: "file", Path: filepath.ToSlash(abs)}).String(), nil
+}
+
+// bridgePreloadJS 注入壳内桥对象；命令面经绑定函数 __huevibeInvoke 往返，
+// 事件订阅在页面侧维护，壳侧经 window.__huevibeEmit 派发。
+const bridgePreloadJS = `
+(function () {
+  var listeners = {};
+  window.__huevibeEmit = function (event, payload) {
+    (listeners[event] || []).forEach(function (cb) {
+      try { cb(payload); } catch (e) { /* 单订阅者异常不影响其余 */ }
+    });
+  };
+  window.__huevibeBridge = {
+    invoke: function (cmd, payload) { return window.__huevibeInvoke(cmd, payload); },
+    on: function (event, cb) {
+      if (typeof cb !== 'function') { return function () {}; }
+      (listeners[event] = listeners[event] || []).push(cb);
+      return function () {
+        var a = listeners[event] || [];
+        var i = a.indexOf(cb);
+        if (i >= 0) { a.splice(i, 1); }
+      };
+    },
+    off: function (event, cb) {
+      var a = listeners[event] || [];
+      var i = a.indexOf(cb);
+      if (i >= 0) { a.splice(i, 1); }
+    }
+  };
+})();
+`
