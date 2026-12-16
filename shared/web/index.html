@@ -285,24 +285,24 @@
               <div class="card-title">调度方式</div>
               <div class="field">
                 <span class="label">切换方式</span>
-                <select>
-                  <option>关闭自动调度</option>
-                  <option>固定时间</option>
-                  <option selected>日出日落</option>
-                  <option>跟随 Windows 夜间模式</option>
+                <select data-setting="scheduleMode" data-type="number">
+                  <option value="0" selected>关闭自动调度</option>
+                  <option value="1">固定时间</option>
+                  <option value="2">日出日落</option>
+                  <option value="3">跟随 Windows 夜间模式</option>
                 </select>
               </div>
               <div class="grid-2 condensed" style="margin-top:16px">
-                <div class="field"><span class="label">浅色时间</span><input type="time" value="08:00"></div>
-                <div class="field"><span class="label">深色时间</span><input type="time" value="20:00"></div>
+                <div class="field"><span class="label">浅色时间</span><input type="time" data-setting="lightTime" data-type="minutes" value="08:00"></div>
+                <div class="field"><span class="label">深色时间</span><input type="time" data-setting="darkTime" data-type="minutes" value="20:00"></div>
               </div>
               <div class="grid-2 condensed" style="margin-top:14px">
-                <div class="field"><span class="label">纬度</span><input type="number" step="0.1" value="39.9"></div>
-                <div class="field"><span class="label">经度</span><input type="number" step="0.1" value="116.4"></div>
+                <div class="field"><span class="label">纬度</span><input type="number" step="0.1" data-setting="latitude" data-type="string" value="39.9"></div>
+                <div class="field"><span class="label">经度</span><input type="number" step="0.1" data-setting="longitude" data-type="string" value="116.4"></div>
               </div>
               <div class="grid-2 condensed" style="margin-top:14px">
-                <div class="field"><span class="label">日出偏移（分钟）</span><input type="number" step="1" value="0"></div>
-                <div class="field"><span class="label">日落偏移（分钟）</span><input type="number" step="1" value="0"></div>
+                <div class="field"><span class="label">日出偏移（分钟）</span><input type="number" step="1" data-setting="sunrise_offset" data-type="number" value="0"></div>
+                <div class="field"><span class="label">日落偏移（分钟）</span><input type="number" step="1" data-setting="sunset_offset" data-type="number" value="0"></div>
               </div>
               <div class="hint" style="margin-top:16px">今天这里：日出 07:26，日落 16:49。<br>下一次自动切换：2026-12-13 07:26。</div>
             </div>
@@ -318,16 +318,16 @@
                 <div class="card-title">护眼色温</div>
                 <div class="row">
                   <div class="row-main"><span class="row-title">护眼色温</span><span class="row-sub">降低蓝光，偏暖显示</span></div>
-                  <label class="switch"><input type="checkbox" id="nightlightSwitch" checked><span class="track"><span class="knob"></span></span></label>
+                  <label class="switch"><input type="checkbox" id="nightlightSwitch" data-setting="eyecareEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
                 </div>
-                <div class="seg" style="margin-top:12px">
-                  <button class="seg-btn">夜间暖</button>
-                  <button class="seg-btn active">阅读柔</button>
-                  <button class="seg-btn">办公自然</button>
+                <div class="seg" data-setting="eyecarePreset" data-type="seg" data-values="night,reading,office" style="margin-top:12px">
+                  <button class="seg-btn" data-value="night">夜间暖</button>
+                  <button class="seg-btn active" data-value="reading">阅读柔</button>
+                  <button class="seg-btn" data-value="office">办公自然</button>
                 </div>
                 <div class="slider-row">
                   <div class="row-main"><span class="row-title">色温强度</span></div>
-                  <input type="range" min="0" max="100" value="42" data-suffix="%">
+                  <input type="range" min="0" max="100" data-setting="eyecareTemperature" data-type="number" data-suffix="%" value="42">
                   <span class="slider-val">42%</span>
                 </div>
                 <div class="grid-2 condensed" style="margin-top:6px">
@@ -346,11 +346,11 @@
                 <div class="card-title">亮度跟随</div>
                 <div class="row">
                   <div class="row-main"><span class="row-title">白天亮度目标</span><span class="row-sub">台式显示器受硬件限制，可能仅调节系统夜间亮度，可降级</span></div>
-                  <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+                  <label class="switch"><input type="checkbox" data-setting="brightnessEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
                 </div>
                 <div class="slider-row">
                   <div class="row-main"><span class="row-title">白天亮度</span></div>
-                  <input type="range" min="10" max="100" value="80" data-suffix="%">
+                  <input type="range" min="10" max="100" data-setting="brightnessDayTarget" data-type="number" data-suffix="%" value="80">
                   <span class="slider-val">80%</span>
                 </div>
                 <div class="row">
@@ -359,7 +359,7 @@
                 </div>
                 <div class="slider-row">
                   <div class="row-main"><span class="row-title">夜间亮度</span></div>
-                  <input type="range" min="10" max="100" value="35" data-suffix="%">
+                  <input type="range" min="10" max="100" data-setting="brightnessNightTarget" data-type="number" data-suffix="%" value="35">
                   <span class="slider-val">35%</span>
                 </div>
               </div>
@@ -369,15 +369,15 @@
                 <div class="card-title">休息提醒</div>
                 <div class="row">
                   <div class="row-main"><span class="row-title">休息提醒</span></div>
-                  <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+                  <label class="switch"><input type="checkbox" data-setting="breakEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
                 </div>
-                <div class="seg" style="margin-top:12px">
-                  <button class="seg-btn active">20-20-20</button>
-                  <button class="seg-btn">番茄钟</button>
+                <div class="seg" data-setting="breakMode" data-type="seg" data-values="20-20-20,pomodoro" style="margin-top:12px">
+                  <button class="seg-btn active" data-value="20-20-20">20-20-20</button>
+                  <button class="seg-btn" data-value="pomodoro">番茄钟</button>
                 </div>
                 <div class="row" style="margin-top:12px">
                   <div class="row-main"><span class="row-title">番茄钟时长</span></div>
-                  <div class="inline-field"><input type="number" min="1" value="45"><span class="label">分钟</span></div>
+                  <div class="inline-field"><input type="number" min="1" data-setting="breakIntervalMinutes" data-type="number" value="45"><span class="label">分钟</span></div>
                 </div>
                 <div class="hint" style="margin-top:12px">到点托盘通知 + 远眺提示，只提醒不锁屏。</div>
               </div>
@@ -387,14 +387,14 @@
                 <div class="card-title">暂停挂起</div>
                 <div class="row">
                   <div class="row-main"><span class="row-title">暂停挂起</span><span class="row-sub">临时退出调度，供色敏感工作使用，到时自动恢复</span></div>
-                  <label class="switch"><input type="checkbox"><span class="track"><span class="knob"></span></span></label>
+                  <label class="switch"><input type="checkbox" data-setting="suspendEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
                 </div>
                 <div class="field" style="margin-top:12px">
                   <span class="label">暂停时长</span>
-                  <select>
-                    <option>15 分钟</option>
-                    <option selected>1 小时</option>
-                    <option>4 小时</option>
+                  <select data-setting="suspendDurationMinutes" data-type="number">
+                    <option value="15">15 分钟</option>
+                    <option value="60" selected>1 小时</option>
+                    <option value="240">4 小时</option>
                   </select>
                 </div>
               </div>
@@ -407,13 +407,13 @@
             <div class="page-title">壁纸</div>
             <div class="card" id="wallpaperCard">
               <div class="card-title">壁纸
-                <label class="switch"><input type="checkbox" id="wallpaperSwitch" checked><span class="track"><span class="knob"></span></span></label>
+                <label class="switch"><input type="checkbox" id="wallpaperSwitch" data-setting="changeWallpaper" data-type="bool"><span class="track"><span class="knob"></span></span></label>
               </div>
               <div class="field" id="wallpaperBody">
                 <span class="label">填充方式</span>
-                <select>
-                  <option>填充 (Fill)</option><option>适应 (Fit)</option><option>拉伸 (Stretch)</option>
-                  <option>居中 (Center)</option><option>平铺 (Tile)</option><option>跨屏 (Span)</option>
+                <select data-setting="wallpaperPosition" data-type="number">
+                  <option value="0">填充 (Fill)</option><option value="1">适应 (Fit)</option><option value="2">拉伸 (Stretch)</option>
+                  <option value="3">居中 (Center)</option><option value="4">平铺 (Tile)</option><option value="5">跨屏 (Span)</option>
                 </select>
                 <div class="row" style="margin-top:14px">
                   <div class="row-main"><span class="row-title">幻灯片轮播</span></div>
@@ -458,11 +458,11 @@
             <div class="card">
               <div class="row">
                 <div class="row-main"><span class="row-title">开机时自动启动</span></div>
-                <label class="switch"><input type="checkbox"><span class="track"><span class="knob"></span></span></label>
+                <label class="switch"><input type="checkbox" data-setting="runAtStartup" data-type="bool"><span class="track"><span class="knob"></span></span></label>
               </div>
               <div class="row">
                 <div class="row-main"><span class="row-title">关闭 / 最小化时收进托盘</span><span class="row-sub">窗口按钮不退出程序</span></div>
-                <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+                <label class="switch"><input type="checkbox" data-setting="closeToTray" data-type="bool" checked><span class="track"><span class="knob"></span></span></label>
               </div>
             </div>
             <div class="card">
@@ -519,7 +519,7 @@
               </div>
               <div class="row">
                 <div class="row-main"><span class="row-title">启动时自动检查更新</span></div>
-                <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+                <label class="switch"><input type="checkbox" data-setting="checkForUpdates" data-type="bool" checked><span class="track"><span class="knob"></span></span></label>
               </div>
               <div class="hint" style="margin-top:6px">已是最新版本。<a class="link" href="#" aria-disabled="true">在 GitHub 上查看发布页面</a></div>
               <div class="hint" style="margin-top:10px"><span class="app-name">随光</span> 是跟随昼夜自动调整屏幕的轻量护眼小工具；托盘常驻、被动跟随，偶尔查看即可。</div>

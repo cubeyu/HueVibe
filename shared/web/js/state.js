@@ -2,11 +2,8 @@
  * state.js — 配置读写 / 前端状态层
  *
  * 前端不直接碰后端：读取 / 保存都经 LSBridge（bridge.js）。
- * 本轮为 M0 原型：mock 下配置保存在 bridge 内存；后续 M1 接真实后端时，
+ * M0 原型：mock 下配置保存在 bridge 内存；后续 M1 接真实后端时，
  * 本层接口不变，仅 bridge adapter 替换。
- *
- * 未收口项（见台账「一·二十九」）：部分界面控件的演示状态仍在 app.js 内联，
- * 尚未逐字段回写到 settings 模型；保存链路已打通。
  */
 (function (global) {
   'use strict';

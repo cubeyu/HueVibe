@@ -3,7 +3,8 @@
  *
  * 分层：后端读写走 LSBridge（bridge.js）→ HVState（state.js）；本层只处理 DOM 交互。
  * 所有主窗专属元素（侧栏、分组、壁纸卡等）在 tray.html 缺失时一律空守卫，不抛错。
- * 未收口项（见台账「一·二十九」）：部分控件演示状态仍内联，未逐字段回写 settings 模型。
+ * 设置绑定层（data-setting）逐字段回写 settings 模型；纯展示态（强调色色板、亚克力
+ * 强度 / 圆角滑块、透明效果分段、跟随壁纸取色等）不在 schema 内，仅作演示，见台账。
  */
 (function (global) {
   'use strict';
@@ -283,10 +284,97 @@
     syncCar();
   }
 
-  /* ---- 启动：语言名落位 + 配置经 bridge 读取 ---- */
+  /* ============================================================
+   * 设置绑定层：DOM 控件 ↔ HVState（经 bridge 读写）
+   * 控件以 data-setting 标注契约字段；data-type: bool/number/string/minutes/seg。
+   * 未在 schema 内的纯展示态（风格缩略图、强调色、亚克力强度等）不在此绑定。
+   * ============================================================ */
+  function minutesToTime(min) {
+    var m = Math.max(0, Number(min) || 0);
+    var hh = String(Math.floor(m / 60)).padStart(2, '0');
+    var mm = String(m % 60).padStart(2, '0');
+    return hh + ':' + mm;
+  }
+  function timeToMinutes(t) {
+    var parts = String(t || '').split(':');
+    return (Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0);
+  }
+
+  function readControlValue(el) {
+    var type = el.dataset.type || 'string';
+    if (type === 'bool') return el.checked;
+    if (type === 'number') return Number(el.value);
+    if (type === 'minutes') return timeToMinutes(el.value);
+    return el.value;
+  }
+
+  function writeControlValue(el, val) {
+    var type = el.dataset.type || 'string';
+    if (type === 'bool') { el.checked = !!val; return; }
+    if (type === 'number') { el.value = val; return; }
+    if (type === 'minutes') { el.value = minutesToTime(val); return; }
+    el.value = val == null ? '' : String(val);
+  }
+
+  function persist(field, value) {
+    if (!global.HVState) return;
+    global.HVState.update({ [field]: value });
+  }
+
+  function bindControls() {
+    // 复选框 / 输入 / 下拉
+    document.querySelectorAll('[data-setting]:not(.seg)').forEach(function (el) {
+      var field = el.dataset.setting;
+      var ev = (el.type === 'checkbox' || el.type === 'radio' || el.tagName === 'SELECT') ? 'change' : 'input';
+      el.addEventListener(ev, function () { persist(field, readControlValue(el)); });
+    });
+
+    // 分段组（data-type=seg，按钮 data-value）
+    document.querySelectorAll('.seg[data-setting]').forEach(function (seg) {
+      var field = seg.dataset.setting;
+      seg.addEventListener('click', function (e) {
+        var b = e.target.closest('.seg-btn');
+        if (!b || !b.dataset.value) return;
+        persist(field, b.dataset.value);
+      });
+    });
+
+    // 主题三枚 radio：走 appearance.apply 命令（外观模式不属于 settings 字段）
+    document.querySelectorAll('.preview-row').forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        var prev = e.target.closest('.preview');
+        if (!prev) return;
+        var idx = Array.prototype.slice.call(row.children).indexOf(prev);
+        var mode = idx === 0 ? 'auto' : idx === 1 ? 'light' : 'dark';
+        if (global.LSBridge) global.LSBridge.invoke('appearance.apply', { mode: mode });
+      });
+    });
+  }
+
+  function hydrateControls() {
+    if (!global.HVState) return;
+    var s = global.HVState.get();
+    document.querySelectorAll('[data-setting]:not(.seg)').forEach(function (el) {
+      var field = el.dataset.setting;
+      if (Object.prototype.hasOwnProperty.call(s, field)) writeControlValue(el, s[field]);
+    });
+    document.querySelectorAll('.seg[data-setting]').forEach(function (seg) {
+      var field = seg.dataset.setting;
+      var val = s[field];
+      seg.querySelectorAll('.seg-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.value === val);
+      });
+    });
+  }
+
+  bindControls();
+
+  /* ---- 启动：语言名落位 + 配置经 bridge 读取后回填控件 ---- */
   syncActiveStyleToDOM();
   if (global.HVi18n) global.HVi18n.apply();
-  if (global.HVState) global.HVState.init();
+  if (global.HVState) {
+    global.HVState.init().then(function () { hydrateControls(); });
+  }
 
   /* 暴露给内联 onclick */
   global.goNav = goNav;

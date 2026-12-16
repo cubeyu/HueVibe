@@ -56,7 +56,7 @@
 
   /* ---- mock 内存 ---- */
   var mockSettings = clone(DEFAULT_SETTINGS);
-  var mockState = { lastTheme: 'dark' };
+  var mockState = { lastTheme: 'dark', breakTimer: null };
   var listeners = Object.create(null);
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
@@ -98,7 +98,9 @@
       var applied = mode === 'light' || mode === 'dark' ? mode : 'auto';
       var system = applied === 'light' ? 'light' : applied === 'dark' ? 'dark' : 'dark';
       var apps = system;
+      mockState.lastTheme = system;
       emit('theme-changed', { system: system, apps: apps });
+      emit('tray-quick-toggle', { mode: applied, system: system, apps: apps });
       return { mode: applied, system: system, apps: apps };
     },
 
@@ -106,12 +108,15 @@
       var next = mockState.lastTheme === 'light' ? 'dark' : 'light';
       mockState.lastTheme = next;
       emit('theme-changed', { system: next, apps: next });
+      emit('tray-quick-toggle', { mode: next, system: next, apps: next });
       return { mode: next };
     },
 
     'schedule.now': function () {
       // mock：无真实调度时钟，nextChange 置 null，reason 标注演示
-      return { mode: mockSettings.scheduleMode, nextChange: null, reason: 'prototype-mock' };
+      var payload = { mode: mockSettings.scheduleMode, nextChange: null, reason: 'prototype-mock' };
+      emit('schedule-tick', payload);
+      return payload;
     },
 
     'wallpaper.pick': function () { return { path: '' }; },
@@ -128,7 +133,9 @@
     },
 
     'update.check': function () {
-      return { available: false, version: '0.9.x', url: '', notes: '已是最新版本。' };
+      var result = { available: false, version: '0.9.x', url: '', notes: '已是最新版本。' };
+      emit('update-available', result);
+      return result;
     },
 
     'update.install': function () { return { started: false }; },
@@ -179,6 +186,16 @@
       mockSettings.breakEnabled = !!(payload && payload.enabled);
       mockSettings.breakMode = (payload && payload.mode) || mockSettings.breakMode;
       mockSettings.breakIntervalMinutes = Number(payload && payload.intervalMinutes);
+
+      // mock 提醒计时器：真实后端由调度服务到期派发；mock 下仅在浏览器内挂一个定时器演示链路。
+      if (mockState.breakTimer) { clearTimeout(mockState.breakTimer); mockState.breakTimer = null; }
+      if (mockSettings.breakEnabled && mockSettings.breakIntervalMinutes > 0) {
+        var ms = mockSettings.breakIntervalMinutes * 60 * 1000;
+        mockState.breakTimer = setTimeout(function () {
+          emit('break-reminder', { mode: mockSettings.breakMode, message: '20-20-20：远眺 20 秒，让眼睛休息一下' });
+        }, ms);
+      }
+
       return {
         ok: true,
         enabled: mockSettings.breakEnabled,
