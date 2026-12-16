@@ -1,8 +1,8 @@
-# MyGo 轨壳（M2：首条真实链路 · 系统主题）
+# MyGo 轨壳（M4：双窗生命周期骨架 · 设置落盘 · 系统主题）
 
 > 目标框架为 Go + MyGo（`github.com/egoist/mygo`）。该 SDK 在本机被合规拦截，按阶段 2
 > mandate 不直连重试；当前先用纯 Go 的 WebView2 绑定（`github.com/jchv/go-webview2`，无 CGO、
-> 复用系统 WebView2 运行时）出可运行窗口。**MyGo 适配器待 SDK 可用后整体替换**，本目录
+> 复用系统 WebView2 运行时）出可运行双窗。**MyGo 适配器待 SDK 可用后整体替换**，本目录
 > 不编造任何 MyGo API 调用。
 
 ## 前置条件 / Prerequisites
@@ -18,16 +18,24 @@ cd app/mygo
 go run .
 ```
 
-窗口标题「随光 HueVibe」，加载主窗 `shared/web/index.html`。
+进程启动后**后台驻留，不开主窗、不弹面板**（两个 WebView2 窗口创建后即隐藏）。
 
-## 窗口模型（目标口径，M4 落地）
+## 窗口模型（M4 双窗）
 
-成品为两个**独立窗口**，各自有独立尺寸、位置与生命周期，互不内嵌：
+成品为两个**独立窗口**，各自独立尺寸、位置与 WebView 实例，互不内嵌：
 
-- **主窗** `index.html`：设置 / 调度 / 护眼 / 壁纸 / 通用 / 关于；仅从托盘面板「打开主窗口」、快捷方式或热键唤起。
-- **托盘速调面板** `tray.html`：点托盘图标或热键弹出，含浅 / 深 / 自动速切、护眼快捷操作与「打开主窗口」「退出」；失焦或再点托盘关闭。
+- **主窗** `index.html`：900×760，标题「随光 HueVibe」；设置 / 调度 / 护眼 / 壁纸 / 通用 / 关于。
+- **托盘速调面板** `tray.html`：340×620，标题「随光 HueVibe · 速调」；浅 / 深 / 自动速切、
+  护眼快捷操作与「打开主窗口」「退出」。
 
-启动后后台驻留托盘，默认不开主窗、不弹面板。托盘卡 markup 只维护在 `tray.html`，`index.html` 不再拷贝。**当前 M1/M2 骨架仍为单 WebView 单窗**，托盘驻留、面板弹出、面板唤起主窗、失焦关闭与双窗独立生命周期属预留占位，待 M4 系统集成阶段按契约实现。
+生命周期（`shell.go`）：
+
+- 启动：两窗均隐藏，进程驻留消息循环。
+- `app.openMainWindow`：收起面板，显示并聚焦主窗。
+- `app.toggleTrayPanel`：切换面板显隐（显示则隐藏，隐藏则显示并聚焦）。
+- 主窗 / 面板关闭按钮（`WM_CLOSE`）：**隐藏回托盘，不销毁窗口、不退出进程**；窗口过程被
+  subclass 拦截，关闭消息不再走内部 `DestroyWindow → Terminate`。
+- `app.quit`：销毁双窗并 `PostQuitMessage(0)`，结束进程。
 
 命令行无界面入口（不经前端，直接执行，对齐 `commands.md` CLI 段）：
 
@@ -38,6 +46,16 @@ go run . --toggle        # 读当前主题并翻转
 go run . --startup       # 占位：自启项 M4 接入，返回 not-implemented-m4
 ```
 
+## 设置持久化 / Settings persistence
+
+- 配置落盘到 `%APPDATA%\HueVibe\config.json`（`APPDATA` 缺失时回退 `~/.huevibe/config.json`），
+  identifier / 数据目录固定 HueVibe。
+- 启动时读取落盘配置合并到默认值；文件缺失 / 损坏 / 字段类型不符均容忍，不阻塞启动；**未知键不进入模型**。
+- 落盘只写 `settings.schema.json` 白名单字段（31 项）；写 `.tmp` 后原子 `Rename` 替换。
+- `settings.save` / `settings.reset` 后立即落盘；写盘失败返回错误。前端启动经 `settings.get`
+  回填已存配置。
+- 落盘 / 合并 / 未知键隔离由 `adapter_persist_test.go` 覆盖（`go test ./...`）。
+
 ## 构建产物 / Build
 
 ```powershell
@@ -47,17 +65,6 @@ go build -o huevibe-mygo.exe .
 产物为单文件可执行程序；启动时从工作目录向上逐级查找 `shared/web/index.html`，兼容从仓库根
 `go run ./app/mygo` 与直接运行可执行文件两种位置。
 
-## M2 原型基线（mock 态，debug 构建，本机实测）
-
-| 指标 | 数值 | 说明 |
-|---|---|---|
-| 产物体积 | 约 4.95 MB（4,945,408 字节） | `go build` 未strip；release 构建待 M5 打包 |
-| 标题出现耗时 | 约 796 ms | 进程启动到主窗标题可读；非首屏可交互时间 |
-| 驻留内存（WS） | 约 34.6–35.7 MB | 含 WebView2 运行时子进程占用口径，原型基线 |
-| 响应状态 | Responding=True | 窗口消息循环正常 |
-
-> 以上为原型基线（mock 态），不代表发布版指标；发布前在 M5 打包阶段统一复测。
-
 ## 已接真实链路 / Wired to the OS
 
 - **系统主题深浅切换**：`appearance.apply` / `appearance.toggle` 读写注册表
@@ -65,15 +72,24 @@ go build -o huevibe-mygo.exe .
   `AppsUseLightTheme`、`SystemUsesLightTheme`（DWORD，1=浅色，0=深色）；
   写回后经 `theme-changed`、`tray-quick-toggle` 事件回推前端，载荷对齐 `events.md`。
 - `auto` 模式不强制写入，仅读回当前系统主题。
+- **设置落盘**：见上节，跨进程保留用户配置。
 
 ## 桥接边界
 
 - 页面加载后注入 `window.__huevibeBridge`，命令经绑定函数 `__huevibeInvoke` 往返；
   若壳内桥缺失，`shared/web/js/bridge.js` 自动回退浏览器内存 mock。
-- **未接真实系统 API（保持占位，不伪造结果）**：色温/护眼、亮度、壁纸、休息提醒、挂起、
-  自启、全局热键、更新检查与安装。配置读写在内存中镜像 `settings.schema.json` 默认值，
-  未落盘持久化。
-- 托盘、单实例、全局热键、事件广播、双窗生命周期（托盘驻留 / 面板弹出 / 唤起主窗 / 失焦关闭）为契约预留位，未实现。
+- **未接真实系统 API（保持占位，不伪造结果）**：色温 / 护眼、亮度、壁纸、休息提醒、挂起、
+  自启、全局热键、更新检查与安装。其余能力本轮仍走 mock，不假接。
+
+## 已知缺口（本轨如实标注，未伪造行为）
+
+- **系统托盘 NotifyIcon 未注册**：纯 go-webview2 未封装托盘图标与左键 / 右键菜单，托盘点击
+  唤起面板 / 主窗的入口尚未接线；当前 `toggleTrayPanel` / `openMainWindow` 命令已就绪，等待托盘
+  图标或热键触发。
+- **面板失焦自动隐藏**待窗口焦点跟踪补齐。
+- **双 WebView2 实例共用单主线程消息循环**：第二条 WV2 实例的命令回调队列在当前单循环模型下
+  可能 stall（服务端命令已执行，前端 promise 可能 pending）；待 MyGo 框架或独立消息循环替换。
+- 单实例、全局热键、自启项写入、通知仍为契约预留位。
 
 ## 待替换清单（MyGo 适配器落地时）
 

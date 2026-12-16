@@ -1,11 +1,11 @@
-// 随光 HueVibe · MyGo 轨 M1 最小壳（占位）
+// 随光 HueVibe · MyGo 轨壳（M4 双窗生命周期骨架）
 //
 // 目标框架为 Go + MyGo；该 SDK 在本机被合规拦截，按阶段 2 mandate 不直连重试。
 // 当前先用纯 Go 的 WebView2 绑定（jchv/go-webview2，无 CGO、复用系统 WebView2 运行时）
-// 出可运行窗口。MyGo 适配器待 SDK 可用后整体替换，本文件不编造任何 MyGo API 调用。
+// 出可运行双窗。MyGo 适配器待 SDK 可用后整体替换，本文件不编造任何 MyGo API 调用。
 //
-// 窗口加载共享前端 shared/web/index.html；桥探测到壳内桥（window.__huevibeBridge）
-// 走壳命令，否则前端 bridge.js 自动回退浏览器 mock。
+// 双窗模型：主窗 index.html + 托盘速调面板 tray.html，各自独立 WebView；启动后台驻留。
+// 桥探测到壳内桥（window.__huevibeBridge）走壳命令，否则前端 bridge.js 回退浏览器 mock。
 package main
 
 import (
@@ -25,50 +25,58 @@ func main() {
 		return
 	}
 
-	entry, err := resolveWebEntry()
+	webDir, err := resolveWebDir()
 	if err != nil {
-		log.Fatalf("找不到共享前端 shared/web/index.html：%v", err)
+		log.Fatalf("找不到共享前端 shared/web：%v", err)
 	}
-	entryURL, err := fileURL(entry)
+	mainURL, err := fileURL(filepath.Join(webDir, "index.html"))
 	if err != nil {
-		log.Fatalf("前端路径转 URL 失败：%v", err)
+		log.Fatalf("主窗路径转 URL 失败：%v", err)
+	}
+	panelURL, err := fileURL(filepath.Join(webDir, "tray.html"))
+	if err != nil {
+		log.Fatalf("托盘面板路径转 URL 失败：%v", err)
 	}
 
-	wv := webview2.NewWithOptions(webview2.WebViewOptions{
-		Debug: false,
-		WindowOptions: webview2.WindowOptions{
-			Title:  "随光 HueVibe",
-			Width:  1280,
-			Height: 860,
-			Center: true,
-		},
-	})
-	if wv == nil {
-		log.Fatal("创建 WebView2 窗口失败（确认系统已安装 WebView2 运行时）")
+	mgr := newShellManager(mainURL, panelURL)
+	defer mgr.close()
+
+	views := []webview2.WebView{}
+	if mgr.mainW != nil {
+		views = append(views, mgr.mainW)
 	}
-	defer wv.Destroy()
+	if mgr.panelW != nil {
+		views = append(views, mgr.panelW)
+	}
 
-	adapter := newAdapter(wv)
+	adapter := newAdapter(views)
+	adapter.showMain = mgr.showMain
+	adapter.togglePanel = mgr.togglePanel
+	adapter.quit = mgr.quit
 
-	// 预载桥：必须在页面脚本之前执行（Init 保证早于 onload）。
-	wv.Init(bridgePreloadJS)
-	_ = wv.Bind("__huevibeInvoke", adapter.invoke)
+	for _, wv := range views {
+		wv.Init(bridgePreloadJS)
+		_ = wv.Bind("__huevibeInvoke", adapter.invoke)
+	}
 
-	wv.Navigate(entryURL)
-	wv.Run()
+	// 主线程消息循环：两个窗口共用。
+	if mgr.mainW != nil {
+		mgr.mainW.Run()
+	} else if mgr.panelW != nil {
+		mgr.panelW.Run()
+	}
 }
 
-// resolveWebEntry 从工作目录向上逐级查找 shared/web/index.html，
-// 兼容从仓库根 `go run ./app/mygo` 与从可执行文件所在目录启动两种位置。
-func resolveWebEntry() (string, error) {
+// resolveWebDir 从工作目录向上逐级查找 shared/web，兼容从仓库根运行与可执行文件位置。
+func resolveWebDir() (string, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return "", err
 	}
 	dir := cwd
 	for i := 0; i < 8; i++ {
-		candidate := filepath.Join(dir, "shared", "web", "index.html")
-		if _, statErr := os.Stat(candidate); statErr == nil {
+		candidate := filepath.Join(dir, "shared", "web")
+		if _, statErr := os.Stat(filepath.Join(candidate, "index.html")); statErr == nil {
 			return filepath.Abs(candidate)
 		}
 		parent := filepath.Dir(dir)

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"sync"
 
 	"github.com/jchv/go-webview2"
@@ -14,20 +16,80 @@ import (
 //
 // M2 边界：仅「系统主题深浅切换」接真实 Windows 注册表（Apps/SystemUsesLightTheme）；
 // 色温、亮度、壁纸、提醒、挂起、自启、热键、更新安装仍未接真实系统 API，返回契约
-// 形状的占位结果，不伪造系统效果。配置读写在内存中镜像 schema 默认值，未落盘持久化。
+// 形状的占位结果，不伪造系统效果。配置落盘到 %APPDATA%\HueVibe\config.json，
+// 落盘只收 schema 白名单字段，未知键容忍忽略。
 type adapter struct {
-	wv       webview2.WebView
-	mu       sync.Mutex
-	settings map[string]any
-	lastTheme string
+	views      []webview2.WebView
+	mu         sync.Mutex
+	settings   map[string]any
+	lastTheme  string
+	configPath string
+	// shell 生命周期回调（由 main 注入）；nil 时为 CLI / 占位路径，不弹窗。
+	showMain     func()
+	togglePanel  func()
+	quit         func()
 }
 
-func newAdapter(wv webview2.WebView) *adapter {
-	return &adapter{
-		wv:        wv,
-		settings:  defaultSettings(),
-		lastTheme: "dark",
+func newAdapter(views []webview2.WebView) *adapter {
+	a := &adapter{
+		views:      views,
+		settings:   defaultSettings(),
+		lastTheme:  "dark",
+		configPath: configFilePath(),
 	}
+	a.loadPersisted()
+	return a
+}
+
+// configFilePath 解析配置文件路径：%APPDATA%\HueVibe\config.json；
+// APPDATA 缺失时回退用户主目录下 .huevibe/config.json。
+func configFilePath() string {
+	if appData := os.Getenv("APPDATA"); appData != "" {
+		return filepath.Join(appData, "HueVibe", "config.json")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return filepath.Join(".", "config.json")
+	}
+	return filepath.Join(home, ".huevibe", "config.json")
+}
+
+// loadPersisted 读取落盘配置合并到默认值；文件缺失 / 损坏 / 字段类型不符均容忍，
+// 不阻塞启动，未知键不进入模型。
+func (a *adapter) loadPersisted() {
+	b, err := os.ReadFile(a.configPath)
+	if err != nil {
+		return
+	}
+	var saved map[string]any
+	if json.Unmarshal(b, &saved) != nil {
+		return
+	}
+	for _, k := range settingsWhitelist {
+		if v, ok := saved[k]; ok {
+			a.settings[k] = v
+		}
+	}
+}
+
+// persist 只把白名单字段写入配置文件；目录缺失时创建。写盘失败返回错误。
+func (a *adapter) persist() error {
+	payload := map[string]any{}
+	for _, k := range settingsWhitelist {
+		payload[k] = a.settings[k]
+	}
+	b, err := json.MarshalIndent(payload, "", "  ")
+	if err != nil {
+		return err
+	}
+	if dir := filepath.Dir(a.configPath); dir != "" {
+		_ = os.MkdirAll(dir, 0o755)
+	}
+	tmp := a.configPath + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, a.configPath)
 }
 
 // settingsWhitelist 与 settings.schema.json 字段一一对应；落盘/合并只收这些键。
@@ -105,10 +167,16 @@ func (a *adapter) invoke(cmd string, raw json.RawMessage) (map[string]any, error
 				a.settings[k] = v
 			}
 		}
+		if err := a.persist(); err != nil {
+			return nil, err
+		}
 		return cloneSettings(a.settings), nil
 
 	case "settings.reset":
 		a.settings = defaultSettings()
+		if err := a.persist(); err != nil {
+			return nil, err
+		}
 		return cloneSettings(a.settings), nil
 
 	case "appearance.apply":
@@ -190,10 +258,27 @@ func (a *adapter) invoke(cmd string, raw json.RawMessage) (map[string]any, error
 		return map[string]any{"started": false}, nil
 
 	case "app.quit":
-		a.wv.Destroy()
+		if a.quit != nil {
+			a.quit()
+		} else {
+			for _, wv := range a.views {
+				if wv != nil {
+					wv.Destroy()
+				}
+			}
+		}
 		return map[string]any{}, nil
 
 	case "app.openMainWindow":
+		if a.showMain != nil {
+			a.showMain()
+		}
+		return map[string]any{}, nil
+
+	case "app.toggleTrayPanel":
+		if a.togglePanel != nil {
+			a.togglePanel()
+		}
 		return map[string]any{}, nil
 
 	case "app.openExternal":
@@ -241,16 +326,18 @@ func (a *adapter) invoke(cmd string, raw json.RawMessage) (map[string]any, error
 	return nil, errors.New("unknown bridge command: " + cmd)
 }
 
-// emit 经预载的 window.__huevibeEmit 向后端订阅者广播事件（对齐 events.md）。
+// emit 经预载的 window.__huevibeEmit 向各窗口订阅者广播事件（对齐 events.md）。
 func (a *adapter) emit(event string, payload any) {
-	if a.wv == nil {
-		return
-	}
 	b, err := json.Marshal(payload)
 	if err != nil {
 		return
 	}
-	a.wv.Eval(fmt.Sprintf(`window.__huevibeEmit(%q, %s);`, event, string(b)))
+	expr := fmt.Sprintf(`window.__huevibeEmit(%q, %s);`, event, string(b))
+	for _, wv := range a.views {
+		if wv != nil {
+			wv.Eval(expr)
+		}
+	}
 }
 
 func themeName(light bool) string {
