@@ -51,7 +51,7 @@ go run . --startup       # 占位：自启项 M4 接入，返回 not-implemented
 - 配置落盘到 `%APPDATA%\HueVibe\config.json`（`APPDATA` 缺失时回退 `~/.huevibe/config.json`），
   identifier / 数据目录固定 HueVibe。
 - 启动时读取落盘配置合并到默认值；文件缺失 / 损坏 / 字段类型不符均容忍，不阻塞启动；**未知键不进入模型**。
-- 落盘只写 `settings.schema.json` 白名单字段（31 项）；写 `.tmp` 后原子 `Rename` 替换。
+- 落盘只写 `settings.schema.json` 白名单字段（30 项）；写 `.tmp` 后原子 `Rename` 替换。
 - `settings.save` / `settings.reset` 后立即落盘；写盘失败返回错误。前端启动经 `settings.get`
   回填已存配置。
 - 落盘 / 合并 / 未知键隔离由 `adapter_persist_test.go` 覆盖（`go test ./...`）。
