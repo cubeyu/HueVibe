@@ -82,15 +82,17 @@ At launch the app stays in the background tray and opens neither window by defau
 
 Two shell tracks live under `app/`, sharing `shared/web/` with no duplicated frontend:
 
-- **Go track (`app/mygo/`)** — runnable on Windows. The only wired OS chain in M2 is the
-  light/dark theme switch (registry `AppsUseLightTheme` / `SystemUsesLightTheme`); every other
-  capability stays a mock placeholder.
+- **Go track (`app/mygo/`)** — runnable on Windows. Wired OS chains: the light/dark theme switch
+  (registry `AppsUseLightTheme` / `SystemUsesLightTheme`) and settings persisted to
+  `%APPDATA%\HueVibe\config.json`. The dual-window lifecycle (tray-resident at launch, panel toggle,
+  open main window, close-to-tray) is implemented in the Go WebView2 adapter. Every other capability
+  stays a mock placeholder.
   - Prerequisites: Go 1.27+, WebView2 Runtime.
   - Window: `cd app/mygo; go run .`
   - CLI: `go run . --apply light|dark`, `go run . --toggle`.
   - See `app/mygo/README.md` for the prototype baseline (bundle size / memory / startup).
-- **Tauri v2 track (`app/tauri/`)** — skeleton only; it builds and launches the shared frontend
-  on the MSVC Rust toolchain; commands are placeholders pending M3+.
+- **Tauri v2 track (`app/tauri/`)** — mirrors the same dual-window lifecycle, settings persistence and
+  registry theme switch on the MSVC Rust toolchain; remaining commands are placeholders pending later milestones.
 
 Baseline numbers are prototype (mock-state) measurements, not release targets.
 
@@ -100,7 +102,7 @@ Baseline numbers are prototype (mock-state) measurements, not release targets.
 
 | File | Contents |
 |---|---|
-| `settings.schema.json` | 30-field settings model, backward-compatible with the legacy config |
+| `settings.schema.json` | 31-field settings model, backward-compatible with the legacy config |
 | `commands.md` | Invokable commands and payload / return types |
 | `events.md` | Events emitted to the frontend |
 | `bridge.d.ts` | `LSBridge.invoke / on / off` TypeScript declarations |
