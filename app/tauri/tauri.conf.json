@@ -4,8 +4,7 @@
   "version": "0.1.0",
   "identifier": "local.huevibe.app",
   "build": {
-    "frontendDist": "../../shared/web",
-    "devUrl": "../../shared/web/index.html"
+    "frontendDist": "../../shared/web"
   },
   "app": {
     "windows": [

@@ -6,7 +6,7 @@
 
 | 目录 | 轨 | 状态（M1） | 入口 |
 |---|---|---|---|
-| `tauri/` | Rust + Tauri v2 | 最小工程骨架；命令分发占位，真实链路 M2 接入 | `cargo run --target x86_64-pc-windows-msvc` |
+| `tauri/` | Rust + Tauri v2 | 可运行窗口，加载共享前端；命令分发占位，真实链路 M2 接入 | `cargo +stable-x86_64-pc-windows-msvc run` |
 | `mygo/` | Go + MyGo（占位：纯 Go WebView2） | 可运行窗口，加载共享前端；MyGo 适配器待 SDK 可用后替换 | `go run .` |
 
 ## 分支约定
@@ -23,7 +23,8 @@
 ## 工具链实测（本机）
 
 - Go 1.27.5 windows/amd64；Node 22.23.2、npm 10.9.8、pnpm 12.29.0
-- Rust 1.97.1，target `x86_64-pc-windows-msvc` 已补装；host 默认工具链为 gnu
+- Rust 1.97.1，gnu（默认）与 msvc 两套工具链均已安装；Tauri 轨须用
+  `+stable-x86_64-pc-windows-msvc` 工具链构建
 - VS2022 `cl.exe`/`link.exe` 14.44.35207；WebView2 运行时 158.0.4370.61
 - Cargo 走 `rsproxy.cn` 稀疏索引；git 仓库级代理 127.0.0.1:17890 失活时，推送用命令级
   `git -c http.proxy= -c https.proxy=` 覆盖走直连，不改持久配置。

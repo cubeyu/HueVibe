@@ -5,16 +5,19 @@
 
 ## 前置条件（本机实测）
 
-- Rust 1.97.1；已补装 target `x86_64-pc-windows-msvc`（默认 host 工具链为 `x86_64-pc-windows-gnu`，构建时显式指定 msvc target）
-- VS2022 `cl.exe` / `link.exe` 14.44.35207 在位
+- Rust 1.97.1；已安装两套工具链：`stable-x86_64-pc-windows-gnu`（默认）与
+  `stable-x86_64-pc-windows-msvc`。**必须显式使用 msvc 工具链**，在 gnu 工具链上
+  编译 msvc target 会在 `cc`/链接阶段报 `dlltool.exe` 未找到。
+- VS2022 `cl.exe` / `link.exe` 14.44.35207 在位；rustc 经 VS 安装检测自动定位链接器，
+  无需手动把 `link.exe` 加入 `PATH`。
 - WebView2 运行时 158.0.4370.61
 - Node 22.23.2 / pnpm 12.29.0（Tauri CLI 经 `pnpm dlx @tauri-apps/cli` 调用，无需全局安装）
 
-## 本地运行（工具链齐备后）
+## 本地运行
 
 ```powershell
 cd app/tauri
-cargo run --target x86_64-pc-windows-msvc
+cargo +stable-x86_64-pc-windows-msvc run
 ```
 
 或经 Tauri CLI：
@@ -22,6 +25,9 @@ cargo run --target x86_64-pc-windows-msvc
 ```powershell
 pnpm dlx @tauri-apps/cli dev -- --target x86_64-pc-windows-msvc
 ```
+
+> 实测基线（debug，mock 态）：产物 `target/debug/huevibe-tauri.exe` 约 12.4 MB；
+> 窗口可起、标题「随光 HueVibe」、共享前端正常加载。
 
 ## 工程结构
 
@@ -38,8 +44,14 @@ pnpm dlx @tauri-apps/cli dev -- --target x86_64-pc-windows-msvc
   均为占位，返回 `{ ok: false, reason: "not-implemented-m1" }`，不伪造系统效果。
 - 托盘、单实例、全局热键、事件广播（`listen/emit`）为契约预留位，M1 未实现。
 
-## 已知卡点
+## 图标
 
-- 首次构建需拉取 Tauri v2 依赖（crates.io）；若链接器找不到 `link.exe`，需在 VS2022
-  开发者命令行环境下构建，或确认 `PATH` 含 MSVC 链接器。
-- 安装包图标（`icons/`）待 M5 打包阶段补齐；当前 `bundle.active = false`。
+- `icons/icon.ico` 为 16×16 纯色占位图标，由 `icons/make_icon.ps1` 重新生成；
+  正式安装包图标待 M5 打包阶段补齐，当前 `bundle.active = false`。
+
+## 备注
+
+- 首次构建经 rsproxy.cn 稀疏索引拉取 Tauri v2 依赖；devUrl 不使用相对路径
+  （tauri-build 会报「relative URL without a base」），仅以 `frontendDist` 指向共享前端。
+- 早期卡点：在 gnu 工具链下编译 msvc target 报 `dlltool.exe` 未找到；切换到
+  `+stable-x86_64-pc-windows-msvc` 工具链后链接通过。
