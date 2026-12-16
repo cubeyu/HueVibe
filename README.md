@@ -62,13 +62,12 @@ Qualitative comparison only; no measured bundle-size or memory figures are claim
 
 ## Try the prototype
 
-The repository currently ships a high-fidelity frontend prototype (plain HTML/CSS/JS, no framework):
+The repository currently ships a high-fidelity frontend prototype (plain HTML/CSS/JS, no framework) under `shared/web/`:
 
 - **Online preview**: https://aka.doubaocdn.com/s/xlDutq1rT0 — a hosted HTML prototype of the v16 Liquid Glass baseline. The backend is not connected; demo figures are illustrative.
-- Open `LightSwitch-Tauri原型.html` in a browser.
+- Open `shared/web/index.html` in a browser (settings window + tray card side by side); `shared/web/tray.html` previews the tray card on its own.
 - Language follows the system locale; append `?lang=zh` or `?lang=en` to override. Chinese shows **随光**, English shows **HueVibe**.
-
-> The filename keeps the historical `LightSwitch` name; it is not renamed.
+- `LightSwitch-Tauri原型.html` is the legacy single-file reference and is no longer the active source.
 
 ## Service contract
 
@@ -121,11 +120,21 @@ This is a high-fidelity frontend prototype. Backend scheduling, color temperatur
 
 ```
 .
-├── LightSwitch-Tauri原型.html   # High-fidelity prototype source
-├── LICENSE                      # MIT license
+├── shared/web/                  # Shared frontend (prototype source)
+│   ├── index.html                # Settings window + tray card side by side
+│   ├── tray.html                 # Tray quick card, standalone preview
+│   ├── css/app.css               # Design tokens + four-style styles
+│   ├── js/bridge.js              # Bridge abstraction: real-backend probe → browser mock fallback
+│   ├── js/state.js               # Settings read/write and frontend state
+│   ├── js/i18n.js                # Language detection and product-name mapping
+│   ├── js/app.js                 # Navigation / sliders / swatches / modal interactions
+│   ├── js/vines.js               # Donate-card pixel vine data
+│   └── assets/                  # Referenced assets (aligned with root assets, no duplication)
+├── shared/contract/              # Framework-neutral settings / commands / events / bridge types
+├── LightSwitch-Tauri原型.html    # Legacy single-file reference (not the active source)
+├── LICENSE                       # MIT license
 ├── CONTRIBUTING.md               # Contribution guide
 ├── assets/                      # Prototype assets (icons, reward QR plate)
-├── shared/contract/              # Framework-neutral settings / commands / events / bridge types
 └── docs/screenshots/             # Gallery screenshots
 ```
 

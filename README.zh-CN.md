@@ -62,13 +62,12 @@
 
 ## 预览原型
 
-仓库当前为高保真前端原型（原生 HTML/CSS/JS，无框架）：
+仓库当前为高保真前端原型（原生 HTML/CSS/JS，无框架），位于 `shared/web/`：
 
 - **在线预览**：https://aka.doubaocdn.com/s/xlDutq1rT0 —— v16 液态玻璃基线的托管 HTML 原型；后端未接入，演示数据仅作示意。
-- 浏览器直接打开 `LightSwitch-Tauri原型.html`。
+- 浏览器打开 `shared/web/index.html`（设置主窗 + 托盘卡并排）；`shared/web/tray.html` 为托盘卡独立预览。
 - 语言跟随系统；可加 `?lang=zh` / `?lang=en` 覆盖。中文显示**随光**，英文显示 **HueVibe**。
-
-> 文件名沿用历史 `LightSwitch` 命名，暂不改动。
+- `LightSwitch-Tauri原型.html` 为遗留单文件参考，不再作为新源。
 
 ## 服务契约
 
@@ -121,12 +120,22 @@ M5 按包体、内存占用、启动速度、稳定性实测对比后再定主�
 
 ```
 .
-├── LightSwitch-Tauri原型.html   # 高保真原型源码
-├── LICENSE                     # MIT 协议
-├── CONTRIBUTING.md             # 贡献指南
-├── assets/                     # 原型素材（图标、赞赏码面）
-├── shared/contract/            # 框架中立的配置 / 命令 / 事件 / bridge 类型
-└── docs/screenshots/           # 画廊截图
+├── shared/web/                  # 共享前端（原型新源）
+│   ├── index.html                # 设置主窗 + 托盘卡并排
+│   ├── tray.html                 # 托盘速调卡独立预览
+│   ├── css/app.css               # 设计令牌 + 四风格样式
+│   ├── js/bridge.js              # Bridge 抽象：真实后端探测 → 浏览器 mock 兜底
+│   ├── js/state.js              # 配置读写 / 前端状态
+│   ├── js/i18n.js               # 语言检测与产品名映射
+│   ├── js/app.js                # 导航 / 滑块 / 色板 / 弹窗等交互
+│   ├── js/vines.js               # 捐赠卡像素花藤数据
+│   └── assets/                   # 引用素材（与根 assets 对齐，避免重复维护）
+├── shared/contract/              # 框架中立的配置 / 命令 / 事件 / bridge 类型
+├── LightSwitch-Tauri原型.html    # 遗留单文件参考（非新源）
+├── LICENSE                      # MIT 协议
+├── CONTRIBUTING.md               # 贡献指南
+├── assets/                       # 原型素材（图标、赞赏码面）
+└── docs/screenshots/             # 画廊截图
 ```
 
 ## 协议
