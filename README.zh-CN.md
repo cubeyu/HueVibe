@@ -101,7 +101,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `settings.schema.json` | 31 项配置模型，兼容旧配置 |
+| `settings.schema.json` | 30 项配置模型，兼容旧配置 |
 | `commands.md` | 可调用命令及载荷 / 返回类型 |
 | `events.md` | 向前端派发的事件 |
 | `bridge.d.ts` | `LSBridge.invoke / on / off` TypeScript 类型声明 |
