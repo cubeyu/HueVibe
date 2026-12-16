@@ -369,6 +369,19 @@
 
   bindControls();
 
+  /* ---- 主题事件闭环：订阅 theme-changed，根节点 data-theme 跟随事件重绘 ---- */
+  function applyThemeToRoot(payload) {
+    var p = payload || {};
+    var next = p.apps || p.system;
+    if (next !== 'light' && next !== 'dark') return;
+    if (root.dataset.theme !== next) root.dataset.theme = next;
+    // 托盘英雄区跟随（主窗无对应元素时空守卫）
+    if (p.apps) setHero(next);
+  }
+  if (global.LSBridge) {
+    global.LSBridge.on('theme-changed', applyThemeToRoot);
+  }
+
   /* ---- 启动：语言名落位 + 配置经 bridge 读取后回填控件 ---- */
   syncActiveStyleToDOM();
   if (global.HVi18n) global.HVi18n.apply();

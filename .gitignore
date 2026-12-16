@@ -22,10 +22,5 @@ app/mygo/huevibe-mygo.exe
 Thumbs.db
 .DS_Store
 *.swp
-
-# ---- Shell build artifacts (M1) ----
-*.exe
-*.dll
-*.pdb
-app/tauri/target/
-app/mygo/huevibe-mygo.exe
+*.exe~
+*.log
