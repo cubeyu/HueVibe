@@ -1,7 +1,11 @@
 # Tauri v2 轨壳（M1 骨架）
 
-> Rust + Tauri v2 最小工程：窗口加载共享前端 `../../shared/web/index.html`，标题「随光 HueVibe」。
+> Rust + Tauri v2 最小工程：窗口加载主窗 `../../shared/web/index.html`，标题「随光 HueVibe」。
 > 前端只依赖契约桥 `window.LSBridge`，Tauri 专有调用收在本轨适配层（`src/main.rs`）。
+
+## 窗口模型（目标口径，M4 落地）
+
+成品为两个**独立窗口**：主窗 `index.html`（设置 / 调度 / 护眼 / 壁纸 / 通用 / 关于）与托盘速调面板 `tray.html`（点托盘 / 热键弹出，含速切、护眼快捷操作、「打开主窗口」「退出」，失焦或再点托盘关闭）；两窗独立尺寸、位置与生命周期，互不内嵌；启动后台驻留托盘，默认不开窗。托盘卡 markup 只维护在 `tray.html`，`index.html` 不拷贝。**当前 M1/M2 骨架仍为单 WebView 单窗**，托盘驻留、面板弹出、唤起主窗、失焦关闭与双窗生命周期为预留占位，待 M4 按契约实现。
 
 ## 前置条件（本机实测）
 
@@ -43,7 +47,7 @@ pnpm dlx @tauri-apps/cli dev -- --target x86_64-pc-windows-msvc
 - M2 真实主题链路（Windows 注册表深浅切换）先在 Go 轨落地；本轨尚未接入，主题深浅、
   色温、亮度、壁纸、休息提醒、挂起、自启、热键、更新均为占位，返回
   `{ ok: false, reason: "not-implemented-m1" }`，不伪造系统效果。
-- 托盘、单实例、全局热键、事件广播（`listen/emit`）为契约预留位，未实现。
+- 托盘、单实例、全局热键、事件广播（`listen/emit`）、双窗生命周期（托盘驻留 / 面板弹出 / 唤起主窗 / 失焦关闭）为契约预留位，未实现。
 
 ## 图标
 
