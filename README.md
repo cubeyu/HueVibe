@@ -78,13 +78,31 @@ At launch the app stays in the background tray and opens neither window by defau
 - Language follows the system locale; append `?lang=zh` or `?lang=en` to override. Chinese shows **随光**, English shows **HueVibe**.
 - `LightSwitch-Tauri原型.html` is the legacy single-file reference and is no longer the active source.
 
+## Run the desktop shell (prototype)
+
+Two shell tracks live under `app/`, sharing `shared/web/` with no duplicated frontend:
+
+- **Go track (`app/mygo/`)** — runnable on Windows. Wired OS chains: the light/dark theme switch
+  (registry `AppsUseLightTheme` / `SystemUsesLightTheme`) and settings persisted to
+  `%APPDATA%\HueVibe\config.json`. The dual-window lifecycle (tray-resident at launch, panel toggle,
+  open main window, close-to-tray) is implemented in the Go WebView2 adapter. Every other capability
+  stays a mock placeholder.
+  - Prerequisites: Go 1.27+, WebView2 Runtime.
+  - Window: `cd app/mygo; go run .`
+  - CLI: `go run . --apply light|dark`, `go run . --toggle`.
+  - See `app/mygo/README.md` for the prototype baseline (bundle size / memory / startup).
+- **Tauri v2 track (`app/tauri/`)** — mirrors the same dual-window lifecycle, settings persistence and
+  registry theme switch on the MSVC Rust toolchain; remaining commands are placeholders pending later milestones.
+
+Baseline numbers are prototype (mock-state) measurements, not release targets.
+
 ## Service contract
 
 `shared/contract/` defines the framework-neutral contract shared by both desktop stacks:
 
 | File | Contents |
 |---|---|
-| `settings.schema.json` | 30-field settings model, backward-compatible with the legacy config |
+| `settings.schema.json` | 31-field settings model, backward-compatible with the legacy config |
 | `commands.md` | Invokable commands and payload / return types |
 | `events.md` | Events emitted to the frontend |
 | `bridge.d.ts` | `LSBridge.invoke / on / off` TypeScript declarations |
@@ -140,6 +158,7 @@ This is a high-fidelity frontend prototype. Backend scheduling, color temperatur
 │   ├── js/vines.js               # Donate-card pixel vine data
 │   └── assets/                  # Referenced assets (aligned with root assets, no duplication)
 ├── shared/contract/              # Framework-neutral settings / commands / events / bridge types
+├── app/                          # Desktop shell tracks: mygo/ (Go WebView2), tauri/ (Tauri v2 skeleton)
 ├── LightSwitch-Tauri原型.html    # Legacy single-file reference (not the active source)
 ├── LICENSE                       # MIT license
 ├── CONTRIBUTING.md               # Contribution guide
