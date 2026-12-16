@@ -40,9 +40,10 @@ pnpm dlx @tauri-apps/cli dev -- --target x86_64-pc-windows-msvc
 
 - 预载脚本在页面侧定义 `window.__huevibeBridge`，invoke 转调 Tauri `core.invoke`；
   壳内桥缺失时，`shared/web/js/bridge.js` 自动回退浏览器内存 mock。
-- M1 未接真实系统 API：主题深浅、色温、亮度、壁纸、休息提醒、挂起、自启、热键、更新
-  均为占位，返回 `{ ok: false, reason: "not-implemented-m1" }`，不伪造系统效果。
-- 托盘、单实例、全局热键、事件广播（`listen/emit`）为契约预留位，M1 未实现。
+- M2 真实主题链路（Windows 注册表深浅切换）先在 Go 轨落地；本轨尚未接入，主题深浅、
+  色温、亮度、壁纸、休息提醒、挂起、自启、热键、更新均为占位，返回
+  `{ ok: false, reason: "not-implemented-m1" }`，不伪造系统效果。
+- 托盘、单实例、全局热键、事件广播（`listen/emit`）为契约预留位，未实现。
 
 ## 图标
 

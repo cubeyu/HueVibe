@@ -6,7 +6,7 @@
 
 | 目录 | 轨 | 状态（M1） | 入口 |
 |---|---|---|---|
-| `tauri/` | Rust + Tauri v2 | 可运行窗口，加载共享前端；命令分发占位，真实链路 M2 接入 | `cargo +stable-x86_64-pc-windows-msvc run` |
+| `tauri/` | Rust + Tauri v2 | 可运行窗口，加载共享前端；命令分发占位；主题真实链路待接（Go 轨已先行） | `cargo +stable-x86_64-pc-windows-msvc run` |
 | `mygo/` | Go + MyGo（占位：纯 Go WebView2） | 可运行窗口，加载共享前端；MyGo 适配器待 SDK 可用后替换 | `go run .` |
 
 ## 分支约定

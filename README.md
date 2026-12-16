@@ -69,6 +69,22 @@ The repository currently ships a high-fidelity frontend prototype (plain HTML/CS
 - Language follows the system locale; append `?lang=zh` or `?lang=en` to override. Chinese shows **随光**, English shows **HueVibe**.
 - `LightSwitch-Tauri原型.html` is the legacy single-file reference and is no longer the active source.
 
+## Run the desktop shell (prototype)
+
+Two shell tracks live under `app/`, sharing `shared/web/` with no duplicated frontend:
+
+- **Go track (`app/mygo/`)** — runnable on Windows. The only wired OS chain in M2 is the
+  light/dark theme switch (registry `AppsUseLightTheme` / `SystemUsesLightTheme`); every other
+  capability stays a mock placeholder.
+  - Prerequisites: Go 1.27+, WebView2 Runtime.
+  - Window: `cd app/mygo; go run .`
+  - CLI: `go run . --apply light|dark`, `go run . --toggle`.
+  - See `app/mygo/README.md` for the prototype baseline (bundle size / memory / startup).
+- **Tauri v2 track (`app/tauri/`)** — skeleton only; it builds and launches the shared frontend
+  on the MSVC Rust toolchain; commands are placeholders pending M3+.
+
+Baseline numbers are prototype (mock-state) measurements, not release targets.
+
 ## Service contract
 
 `shared/contract/` defines the framework-neutral contract shared by both desktop stacks:
@@ -131,6 +147,7 @@ This is a high-fidelity frontend prototype. Backend scheduling, color temperatur
 │   ├── js/vines.js               # Donate-card pixel vine data
 │   └── assets/                  # Referenced assets (aligned with root assets, no duplication)
 ├── shared/contract/              # Framework-neutral settings / commands / events / bridge types
+├── app/                          # Desktop shell tracks: mygo/ (Go WebView2), tauri/ (Tauri v2 skeleton)
 ├── LightSwitch-Tauri原型.html    # Legacy single-file reference (not the active source)
 ├── LICENSE                       # MIT license
 ├── CONTRIBUTING.md               # Contribution guide
