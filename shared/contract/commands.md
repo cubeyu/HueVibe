@@ -19,8 +19,9 @@
 | `hotkey.status` | — | `{ enabled, accel }` | 热键注册状态 |
 | `update.check` | — | `{ available, version, url, notes }` | 检查 GitHub Release 更新 |
 | `update.install` | — | `{ started }` | 下载并安装更新 |
-| `app.quit` | — | — | 退出应用 |
-| `app.openMainWindow` | — | — | 从托盘打开主窗口 |
+| `app.quit` | — | — | 退出应用（销毁全部窗口并结束进程） |
+| `app.openMainWindow` | — | — | 从托盘打开主窗口（显示并聚焦主窗，不退出进程） |
+| `app.toggleTrayPanel` | — | — | 切换托盘速调面板可见性（显示则隐藏，隐藏则显示并聚焦） |
 | `app.openExternal` | `url: string` | — | 系统浏览器打开外链（捐赠站） |
 
 ## 新增命令（护眼 / 亮度 / 休息 / 挂起）

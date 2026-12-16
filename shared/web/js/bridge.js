@@ -141,6 +141,7 @@
     'update.install': function () { return { started: false }; },
     'app.quit': function () { return undefined; },
     'app.openMainWindow': function () { return undefined; },
+    'app.toggleTrayPanel': function () { return undefined; },
 
     'app.openExternal': function () {
       // mock：不接管外链导航；捐赠链接由 <a target="_blank"> 直接打开
