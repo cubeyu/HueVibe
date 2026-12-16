@@ -24,7 +24,7 @@ Four built-in visual languages, each shown in dark and light:
 | Liquid Glass | ![Liquid Glass dark](./docs/screenshots/liquid-dark.png) | ![Liquid Glass light](./docs/screenshots/liquid-light.png) |
 | Pixel (square blocks) | ![Pixel dark](./docs/screenshots/style-mc-dark.png) | ![Pixel light](./docs/screenshots/style-mc-light.png) |
 
-*Settings window + tray quick card. Prototype state; backend not connected.*
+*Two independent windows — the main settings window and the tray quick panel; any side-by-side framing shown here is a review composition only, not a shell-loaded page. Prototype state; backend not connected.*
 
 ## MVP features
 
@@ -65,7 +65,16 @@ Qualitative comparison only; no measured bundle-size or memory figures are claim
 The repository currently ships a high-fidelity frontend prototype (plain HTML/CSS/JS, no framework) under `shared/web/`:
 
 - **Online preview**: https://aka.doubaocdn.com/s/xlDutq1rT0 — a hosted HTML prototype of the v16 Liquid Glass baseline. The backend is not connected; demo figures are illustrative.
-- Open `shared/web/index.html` in a browser (settings window + tray card side by side); `shared/web/tray.html` previews the tray card on its own.
+### Window model (two independent windows)
+
+The product ships two standalone windows with separate sizes, positions and lifecycles; neither embeds the other:
+
+- **Main window** — `shared/web/index.html`: settings, schedule, eye-care, wallpaper, general and about. It opens only from the tray panel's "Open main window", a desktop shortcut or a global hotkey.
+- **Tray quick panel** — `shared/web/tray.html`: appears on tray-icon click or hotkey; holds light/dark/auto quick switch, eye-care shortcuts and the "Open main window" / quit actions. It closes on blur or a second tray click.
+
+At launch the app stays in the background tray and opens neither window by default. The tray-card markup is maintained only in `tray.html`; `index.html` carries no copy. Side-by-side screenshots are design-review compositions and are never loaded by a shell.
+
+- Open `shared/web/index.html` in a browser to preview the main window; `shared/web/tray.html` previews the tray quick panel on its own.
 - Language follows the system locale; append `?lang=zh` or `?lang=en` to override. Chinese shows **随光**, English shows **HueVibe**.
 - `LightSwitch-Tauri原型.html` is the legacy single-file reference and is no longer the active source.
 
@@ -121,8 +130,8 @@ This is a high-fidelity frontend prototype. Backend scheduling, color temperatur
 ```
 .
 ├── shared/web/                  # Shared frontend (prototype source)
-│   ├── index.html                # Settings window + tray card side by side
-│   ├── tray.html                 # Tray quick card, standalone preview
+│   ├── index.html                # Main window: settings / schedule / eye-care / wallpaper / general / about
+│   ├── tray.html                 # Tray quick panel, standalone window (its only markup source)
 │   ├── css/app.css               # Design tokens + four-style styles
 │   ├── js/bridge.js              # Bridge abstraction: real-backend probe → browser mock fallback
 │   ├── js/state.js               # Settings read/write and frontend state
