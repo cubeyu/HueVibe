@@ -10,9 +10,9 @@ This repository currently holds a high-fidelity frontend prototype (plain HTML/C
 
 ## Preview locally
 
-Open `shared/web/index.html` in any modern browser (`shared/web/tray.html` previews the tray card standalone). Append `?lang=zh` or `?lang=en` to override the UI language; the language otherwise follows the system locale.
+The product has two independent windows: `shared/web/index.html` is the main settings window, `shared/web/tray.html` is the standalone tray quick panel (its markup lives only there). Append `?lang=zh` or `?lang=en` to override the UI language; the language otherwise follows the system locale.
 
-- 本地浏览器打开 `shared/web/index.html` 即可预览；`tray.html` 为托盘卡独立预览；`?lang=zh` / `?lang=en` 覆盖语言。
+- 成品为两个独立窗口：`index.html` 为主窗（设置 / 调度 / 护眼 / 壁纸 / 通用 / 关于），`tray.html` 为独立托盘速调面板（其 markup 仅此一份）；`?lang=zh` / `?lang=en` 覆盖语言。
 
 ## Frontend location
 
