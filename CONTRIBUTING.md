@@ -10,9 +10,15 @@ This repository currently holds a high-fidelity frontend prototype (plain HTML/C
 
 ## Preview locally
 
-Open `LightSwitch-Tauri原型.html` in any modern browser. Append `?lang=zh` or `?lang=en` to override the UI language; the language otherwise follows the system locale.
+Open `shared/web/index.html` in any modern browser (`shared/web/tray.html` previews the tray card standalone). Append `?lang=zh` or `?lang=en` to override the UI language; the language otherwise follows the system locale.
 
-- 本地直接在浏览器打开原型 HTML 即可预览；`?lang=zh` / `?lang=en` 覆盖语言。
+- 本地浏览器打开 `shared/web/index.html` 即可预览；`tray.html` 为托盘卡独立预览；`?lang=zh` / `?lang=en` 覆盖语言。
+
+## Frontend location
+
+Frontend changes live under `shared/web/`: markup in `index.html` / `tray.html`, styles in `css/app.css`, bridge abstraction in `js/bridge.js`, state in `js/state.js`, i18n in `js/i18n.js`, and interactions in `js/app.js`. The legacy single-file `LightSwitch-Tauri原型.html` is kept for reference only — do not edit it as the active source.
+
+- 前端改动统一在 `shared/web/` 下；遗留单文件 `LightSwitch-Tauri原型.html` 仅作参考，不再作为修改目标。
 
 ## Contract-first changes
 

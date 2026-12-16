@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-style="liquid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随光 · HueVibe 界面原型</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="stage">
+  <div class="col">
+    <div class="panel quick">
+      <div class="quick-head">
+        <div class="ico">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="3.2"/></svg>
+        </div>
+        <div class="name" id="appNameTray">随光 · HueVibe</div>
+        <span class="pill"><span class="dot"></span><span id="quickPill">自动调度</span></span>
+        <div class="spacer"></div>
+        <button class="icon-btn" title="刷新状态">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="icon-btn" title="设置" onclick="goNav('appearance')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+
+      <div class="quick-hero">
+        <div class="hero-ico" id="quickHeroIco">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </div>
+        <div>
+          <div class="hero-title" id="quickTitle">深色外观</div>
+          <div class="hero-sub" id="quickSub">日出日落 · 目标深色</div>
+          <div class="hero-detail">下次切换 12-13 07:26 · 日出 07:26 日落 16:49</div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div class="seg" id="quickSeg">
+          <button class="seg-btn" data-theme="light" onclick="setHero('light')">浅色</button>
+          <button class="seg-btn active" data-theme="dark" onclick="setHero('dark')">深色</button>
+          <button class="seg-btn" data-theme="auto" onclick="setHero('auto')">恢复自动</button>
+        </div>
+      </div>
+
+      <div class="quick-mode">
+        <div class="row" style="padding:0">
+          <div class="row-main">
+            <span class="row-title">调度方式</span>
+            <span class="row-sub" id="quickModeSub">跟随 Windows 夜间模式</span>
+          </div>
+        </div>
+        <div class="row" style="padding:10px 0 0">
+          <div class="seg seg-mode">
+            <button class="seg-btn">关闭</button>
+            <button class="seg-btn">定时</button>
+            <button class="seg-btn active">日出日落</button>
+            <button class="seg-btn">夜间模式</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-mode">
+        <div class="row" style="padding:0">
+          <div class="row-main">
+            <span class="row-title">护眼档</span>
+            <span class="row-sub">护眼 / 正常</span>
+          </div>
+        </div>
+        <div class="row" style="padding:10px 0 0">
+          <div class="seg">
+            <button class="seg-btn active">护眼</button>
+            <button class="seg-btn">正常</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-mode">
+        <div class="row" style="padding:0">
+          <div class="row-main">
+            <span class="row-title">护眼色温</span>
+            <span class="row-sub">降低蓝光，偏暖显示</span>
+          </div>
+        </div>
+        <div class="slider-row" style="padding:8px 0 0">
+          <input type="range" min="0" max="100" value="42" data-suffix="%">
+          <span class="slider-val">42%</span>
+        </div>
+      </div>
+
+      <div class="quick-foot">
+        <span class="foot-label" id="quickFootLabel">日出日落</span>
+        <div class="foot-actions">
+          <button class="btn primary" onclick="goNav('appearance')">打开主窗口</button>
+          <button class="btn ghost">退出</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="panel window">
+      <div class="titlebar">
+        <div class="tb-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        </div>
+        <span class="tb-title" id="tbTitle">设置 · 随光 HueVibe</span>
+        <button class="tb-arrow" title="后退"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="tb-arrow" title="前进"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button class="donate-btn" onclick="openDonate()">
+          <span class="btn-body">
+            <span class="heart">
+              <svg width="18" height="16" viewBox="0 0 18 16" shape-rendering="crispEdges" aria-hidden="true">
+                <g fill="#2A0D1A">
+                  <rect x="4" y="0" width="4" height="2"/><rect x="10" y="0" width="4" height="2"/>
+                  <rect x="2" y="2" width="14" height="2"/><rect x="0" y="4" width="18" height="4"/>
+                  <rect x="2" y="8" width="14" height="2"/><rect x="4" y="10" width="10" height="2"/>
+                  <rect x="6" y="12" width="6" height="2"/><rect x="8" y="14" width="2" height="2"/>
+                </g>
+                <g fill="#E3173F">
+                  <rect x="4" y="2" width="4" height="2"/><rect x="10" y="2" width="4" height="2"/>
+                  <rect x="2" y="4" width="14" height="4"/><rect x="4" y="8" width="10" height="2"/>
+                  <rect x="6" y="10" width="6" height="2"/><rect x="8" y="12" width="2" height="2"/>
+                </g>
+                <rect x="4" y="4" width="2" height="2" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span class="words">
+              <span class="dlbl">捐赠</span>
+              <span class="dmarq" aria-hidden="true"><span>wow~</span><span>wow~</span><span>wow~</span></span>
+            </span>
+          </span>
+        </button>
+        <div class="win-ctrl">
+          <button title="最小化"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <button title="最大化"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+          <button class="close" title="关闭"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </div>
+
+      <div class="window-body">
+        <aside class="sidebar">
+          <div class="nav-group-label">核心设置</div>
+          <div class="nav-item active" data-nav="appearance" onclick="goNav('appearance')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+            <span>外观</span>
+          </div>
+          <div class="nav-item" data-nav="schedule" onclick="goNav('schedule')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span>调度</span>
+          </div>
+          <div class="nav-item" data-nav="eye" onclick="goNav('eye')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>护眼</span>
+          </div>
+          <div class="nav-item" data-nav="wallpaper" onclick="goNav('wallpaper')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+            <span>壁纸</span>
+          </div>
+          <div class="nav-item" data-nav="general" onclick="goNav('general')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>
+            <span>通用</span>
+          </div>
+          <div class="nav-item" data-nav="about" onclick="goNav('about')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>关于与更新</span>
+          </div>
+          <div class="nav-group-sep"></div>
+          <div class="nav-group-label">工具</div>
+          <div class="nav-item nav-placeholder" aria-disabled="true" title="更多工具即将接入">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>更多工具即将接入</span>
+          </div>
+          <div class="sidebar-note">修改会自动保存，立即生效</div>
+        </aside>
+
+        <div class="content-col">
+        <main class="content">
+
+          <!-- 外观 -->
+          <section class="section active" data-section="appearance">
+            <div class="page-title">外观</div>
+
+            <div class="card">
+              <div class="card-group">
+                <div class="card-title">主题</div>
+                <div class="preview-row">
+                  <div class="preview">
+                    <div class="mock split"><span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="mini"><span class="mini-nav"></span><span class="mini-body"><span class="mini-row"></span><span class="mini-row r2"></span><span class="mini-row"></span></span></span></div>
+                    <div class="radio active"><span class="dot"></span><span>跟随系统</span></div>
+                  </div>
+                  <div class="preview">
+                    <div class="mock light"><span class="mini"><span class="mini-nav"></span><span class="mini-body"><span class="mini-row"></span><span class="mini-row r2"></span><span class="mini-row"></span></span></span></div>
+                    <div class="radio"><span class="dot"></span><span>浅色</span></div>
+                  </div>
+                  <div class="preview">
+                    <div class="mock dark"><span class="mini"><span class="mini-nav"></span><span class="mini-body"><span class="mini-row"></span><span class="mini-row r2"></span><span class="mini-row"></span></span></span></div>
+                    <div class="radio"><span class="dot"></span><span>深色</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-group">
+                <div class="card-title">界面风格</div>
+                <div class="style-row">
+                  <div class="thumb t-fluent">
+                    <div class="ap-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>搜索</span></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="ap-text"><b>资料</b><span>文档 · 项目</span></div></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="ap-text"><b>文档</b><span>最近 · 工作</span></div></div>
+                  </div>
+                  <div class="thumb t-tactile">
+                    <div class="ap-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>搜索</span></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="ap-text"><b>资料</b><span>文档 · 项目</span></div></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="ap-text"><b>文档</b><span>最近 · 工作</span></div></div>
+                  </div>
+                  <div class="thumb t-liquid active">
+                    <div class="ap-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>搜索</span></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="ap-text"><b>资料</b><span>文档 · 项目</span></div></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="ap-text"><b>文档</b><span>最近 · 工作</span></div></div>
+                  </div>
+                  <div class="thumb t-mc">
+                    <div class="ap-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>搜索</span></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="18" height="6" fill="#6DB84A"/><rect x="0" y="6" width="18" height="12" fill="#8B5A2B"/><rect x="2" y="6" width="3" height="3" fill="#6DB84A"/><rect x="9" y="6" width="3" height="3" fill="#6DB84A"/><rect x="13" y="9" width="3" height="3" fill="#6E4520"/></svg></span><div class="ap-text"><b>资料</b><span>方块 · 背包</span></div></div>
+                    <div class="ap-row"><span class="ap-folder"><svg width="18" height="18" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="18" height="18" fill="#4C9A2A"/><rect x="3" y="3" width="12" height="12" fill="#3E7E22"/><rect x="6" y="6" width="6" height="6" fill="#C6C6C6"/></svg></span><div class="ap-text"><b>文档</b><span>最近 · 工作台</span></div></div>
+                  </div>
+                </div>
+                <div class="style-radios" style="margin-top:12px">
+                  <div class="radio"><span class="dot"></span><span>亚克力（半透明）</span></div>
+                  <div class="radio"><span class="dot"></span><span>轻拟物质感</span></div>
+                  <div class="radio active"><span class="dot"></span><span>液态玻璃</span></div>
+                  <div class="radio"><span class="dot"></span><span>像素方块</span></div>
+                </div>
+              </div>
+
+              <div class="card-group">
+                <div class="card-title">强调色</div>
+                <div class="swatches" id="accentSwatches">
+                  <button class="swatch active" data-accent="system" title="跟随系统"><span class="swatch-dot" style="background:linear-gradient(135deg,#4A9BFF,#6CCB5F)"></span></button>
+                  <button class="swatch" data-accent="blue" title="蓝"><span class="swatch-dot" style="background:#4A9BFF"></span></button>
+                  <button class="swatch" data-accent="green" title="绿"><span class="swatch-dot" style="background:#6CCB5F"></span></button>
+                  <button class="swatch" data-accent="orange" title="橙"><span class="swatch-dot" style="background:#FF7A30"></span></button>
+                  <button class="swatch" data-accent="purple" title="紫"><span class="swatch-dot" style="background:#8A6CF0"></span></button>
+                  <button class="swatch" data-accent="pink" title="粉"><span class="swatch-dot" style="background:#E86A9A"></span></button>
+                </div>
+              </div>
+
+              <div class="card-group">
+                <div class="card-title">材质与圆角</div>
+                <div class="slider-row">
+                  <div class="row-main"><span class="row-title">亚克力强度</span></div>
+                  <input type="range" min="0" max="100" value="70" data-suffix="%">
+                  <span class="slider-val">70%</span>
+                </div>
+                <div class="slider-row">
+                  <div class="row-main"><span class="row-title">窗口圆角</span></div>
+                  <input type="range" min="0" max="24" value="10" data-suffix="px">
+                  <span class="slider-val">10px</span>
+                </div>
+                <div class="row">
+                  <div class="row-main"><span class="row-title">跟随壁纸取色</span><span class="row-sub">从壁纸自动提取强调色</span></div>
+                  <label class="switch"><input type="checkbox"><span class="track"><span class="knob"></span></span></label>
+                </div>
+              </div>
+
+              <div class="card-group glass-row">
+                <div>
+                  <div class="card-title">透明效果</div>
+                  <div class="card-desc">模糊窗口背后内容</div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center">
+                  <div class="seg">
+                    <button class="seg-btn">关</button>
+                    <button class="seg-btn active">开</button>
+                  </div>
+                  <button class="btn ghost">恢复默认</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 调度 -->
+          <section class="section" data-section="schedule">
+            <div class="page-title">调度</div>
+            <div class="card">
+              <div class="card-title">调度方式</div>
+              <div class="field">
+                <span class="label">切换方式</span>
+                <select data-setting="scheduleMode" data-type="number">
+                  <option value="0" selected>关闭自动调度</option>
+                  <option value="1">固定时间</option>
+                  <option value="2">日出日落</option>
+                  <option value="3">跟随 Windows 夜间模式</option>
+                </select>
+              </div>
+              <div class="grid-2 condensed" style="margin-top:16px">
+                <div class="field"><span class="label">浅色时间</span><input type="time" data-setting="lightTime" data-type="minutes" value="08:00"></div>
+                <div class="field"><span class="label">深色时间</span><input type="time" data-setting="darkTime" data-type="minutes" value="20:00"></div>
+              </div>
+              <div class="grid-2 condensed" style="margin-top:14px">
+                <div class="field"><span class="label">纬度</span><input type="number" step="0.1" data-setting="latitude" data-type="string" value="39.9"></div>
+                <div class="field"><span class="label">经度</span><input type="number" step="0.1" data-setting="longitude" data-type="string" value="116.4"></div>
+              </div>
+              <div class="grid-2 condensed" style="margin-top:14px">
+                <div class="field"><span class="label">日出偏移（分钟）</span><input type="number" step="1" data-setting="sunrise_offset" data-type="number" value="0"></div>
+                <div class="field"><span class="label">日落偏移（分钟）</span><input type="number" step="1" data-setting="sunset_offset" data-type="number" value="0"></div>
+              </div>
+              <div class="hint" style="margin-top:16px">今天这里：日出 07:26，日落 16:49。<br>下一次自动切换：2026-12-13 07:26。</div>
+            </div>
+          </section>
+
+          <!-- 护眼 -->
+          <section class="section" data-section="eye">
+            <div class="page-title">护眼</div>
+            <div class="card">
+
+              <!-- 护眼色温 -->
+              <div class="card-group">
+                <div class="card-title">护眼色温</div>
+                <div class="row">
+                  <div class="row-main"><span class="row-title">护眼色温</span><span class="row-sub">降低蓝光，偏暖显示</span></div>
+                  <label class="switch"><input type="checkbox" id="nightlightSwitch" data-setting="eyecareEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="seg" data-setting="eyecarePreset" data-type="seg" data-values="night,reading,office" style="margin-top:12px">
+                  <button class="seg-btn" data-value="night">夜间暖</button>
+                  <button class="seg-btn active" data-value="reading">阅读柔</button>
+                  <button class="seg-btn" data-value="office">办公自然</button>
+                </div>
+                <div class="slider-row">
+                  <div class="row-main"><span class="row-title">色温强度</span></div>
+                  <input type="range" min="0" max="100" data-setting="eyecareTemperature" data-type="number" data-suffix="%" value="42">
+                  <span class="slider-val">42%</span>
+                </div>
+                <div class="grid-2 condensed" style="margin-top:6px">
+                  <div class="field"><span class="label">开始时间</span><input type="time" value="21:30"></div>
+                  <div class="field"><span class="label">结束时间</span><input type="time" value="07:00"></div>
+                </div>
+                <div class="row" style="margin-top:6px">
+                  <div class="row-main"><span class="row-title">跟随调度自动开关</span><span class="row-sub">深色开护眼色温，浅色关闭</span></div>
+                  <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="hint" style="margin-top:14px">只调色温，不改深浅外观；关闭显示器或锁定后不生效。</div>
+              </div>
+
+              <!-- 亮度跟随 -->
+              <div class="card-group">
+                <div class="card-title">亮度跟随</div>
+                <div class="row">
+                  <div class="row-main"><span class="row-title">白天亮度目标</span><span class="row-sub">台式显示器受硬件限制，可能仅调节系统夜间亮度，可降级</span></div>
+                  <label class="switch"><input type="checkbox" data-setting="brightnessEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="slider-row">
+                  <div class="row-main"><span class="row-title">白天亮度</span></div>
+                  <input type="range" min="10" max="100" data-setting="brightnessDayTarget" data-type="number" data-suffix="%" value="80">
+                  <span class="slider-val">80%</span>
+                </div>
+                <div class="row">
+                  <div class="row-main"><span class="row-title">夜间亮度目标</span><span class="row-sub">台式显示器受硬件限制，可能仅调节系统夜间亮度，可降级</span></div>
+                  <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="slider-row">
+                  <div class="row-main"><span class="row-title">夜间亮度</span></div>
+                  <input type="range" min="10" max="100" data-setting="brightnessNightTarget" data-type="number" data-suffix="%" value="35">
+                  <span class="slider-val">35%</span>
+                </div>
+              </div>
+
+              <!-- 休息提醒 -->
+              <div class="card-group">
+                <div class="card-title">休息提醒</div>
+                <div class="row">
+                  <div class="row-main"><span class="row-title">休息提醒</span></div>
+                  <label class="switch"><input type="checkbox" data-setting="breakEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="seg" data-setting="breakMode" data-type="seg" data-values="20-20-20,pomodoro" style="margin-top:12px">
+                  <button class="seg-btn active" data-value="20-20-20">20-20-20</button>
+                  <button class="seg-btn" data-value="pomodoro">番茄钟</button>
+                </div>
+                <div class="row" style="margin-top:12px">
+                  <div class="row-main"><span class="row-title">番茄钟时长</span></div>
+                  <div class="inline-field"><input type="number" min="1" data-setting="breakIntervalMinutes" data-type="number" value="45"><span class="label">分钟</span></div>
+                </div>
+                <div class="hint" style="margin-top:12px">到点托盘通知 + 远眺提示，只提醒不锁屏。</div>
+              </div>
+
+              <!-- 暂停挂起 -->
+              <div class="card-group">
+                <div class="card-title">暂停挂起</div>
+                <div class="row">
+                  <div class="row-main"><span class="row-title">暂停挂起</span><span class="row-sub">临时退出调度，供色敏感工作使用，到时自动恢复</span></div>
+                  <label class="switch"><input type="checkbox" data-setting="suspendEnabled" data-type="bool"><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="field" style="margin-top:12px">
+                  <span class="label">暂停时长</span>
+                  <select data-setting="suspendDurationMinutes" data-type="number">
+                    <option value="15">15 分钟</option>
+                    <option value="60" selected>1 小时</option>
+                    <option value="240">4 小时</option>
+                  </select>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- 壁纸 -->
+          <section class="section" data-section="wallpaper">
+            <div class="page-title">壁纸</div>
+            <div class="card" id="wallpaperCard">
+              <div class="card-title">壁纸
+                <label class="switch"><input type="checkbox" id="wallpaperSwitch" data-setting="changeWallpaper" data-type="bool"><span class="track"><span class="knob"></span></span></label>
+              </div>
+              <div class="field" id="wallpaperBody">
+                <span class="label">填充方式</span>
+                <select data-setting="wallpaperPosition" data-type="number">
+                  <option value="0">填充 (Fill)</option><option value="1">适应 (Fit)</option><option value="2">拉伸 (Stretch)</option>
+                  <option value="3">居中 (Center)</option><option value="4">平铺 (Tile)</option><option value="5">跨屏 (Span)</option>
+                </select>
+                <div class="row" style="margin-top:14px">
+                  <div class="row-main"><span class="row-title">幻灯片轮播</span></div>
+                  <label class="switch"><input type="checkbox" id="carouselSwitch"><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="grid-2 condensed" style="margin-top:12px" id="carouselBody">
+                  <div class="field"><span class="label">间隔（分钟）</span><input type="number" step="1" min="1" value="15"></div>
+                  <div class="field"><span class="label">壁纸源文件夹</span><button class="btn">选择文件夹</button></div>
+                </div>
+                <div class="row" style="margin-top:12px">
+                  <div class="row-main"><span class="row-title">多显示器独立壁纸</span><span class="row-sub">每台显示器分别设壁纸</span></div>
+                  <label class="switch"><input type="checkbox"><span class="track"><span class="knob"></span></span></label>
+                </div>
+                <div class="row">
+                  <div class="row-main"><span class="row-title">随机选择壁纸</span></div>
+                  <label class="switch"><input type="checkbox"><span class="track"><span class="knob"></span></span></label>
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:16px">
+                <div class="wp-card">
+                  <div class="wp-preview light">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+                  </div>
+                  <span class="label">浅色壁纸</span><span class="wp-path">未选择</span>
+                  <div class="wp-actions"><button class="btn">选择</button><button class="btn">应用</button><button class="btn ghost">清除</button></div>
+                </div>
+                <div class="wp-card">
+                  <div class="wp-preview">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+                  </div>
+                  <span class="label">深色壁纸</span><span class="wp-path">未选择</span>
+                  <div class="wp-actions"><button class="btn">选择</button><button class="btn">应用</button><button class="btn ghost">清除</button></div>
+                </div>
+              </div>
+              <div class="hint" style="margin-top:16px">切换外观时，<span class="app-name">随光</span> 会把对应壁纸应用到每一台显示器；启用后无需再手动设置。</div>
+            </div>
+          </section>
+
+          <!-- 通用 -->
+          <section class="section" data-section="general">
+            <div class="page-title">通用</div>
+            <div class="card">
+              <div class="row">
+                <div class="row-main"><span class="row-title">开机时自动启动</span></div>
+                <label class="switch"><input type="checkbox" data-setting="runAtStartup" data-type="bool"><span class="track"><span class="knob"></span></span></label>
+              </div>
+              <div class="row">
+                <div class="row-main"><span class="row-title">关闭 / 最小化时收进托盘</span><span class="row-sub">窗口按钮不退出程序</span></div>
+                <label class="switch"><input type="checkbox" data-setting="closeToTray" data-type="bool" checked><span class="track"><span class="knob"></span></span></label>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">全局快捷键</div>
+              <div class="hk-row">
+                <div class="row-main"><span class="row-title">切换深浅色</span></div>
+                <div class="hk-actions"><span class="hk-key">Ctrl + Alt + Shift + D</span><button class="btn">录制</button></div>
+              </div>
+              <div class="hk-row">
+                <div class="row-main"><span class="row-title">开关护眼色温</span></div>
+                <div class="hk-actions"><span class="hk-key">Ctrl + Alt + N</span><button class="btn">录制</button></div>
+              </div>
+              <div class="hk-row">
+                <div class="row-main"><span class="row-title">打开主窗口</span></div>
+                <div class="hk-actions"><span class="hk-key">Ctrl + Alt + L</span><button class="btn">录制</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">通知与行为</div>
+              <div class="row">
+                <div class="row-main"><span class="row-title">切换时通知横幅</span></div>
+                <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+              </div>
+              <div class="row">
+                <div class="row-main"><span class="row-title">启动时恢复上次外观</span></div>
+                <label class="switch"><input type="checkbox" checked><span class="track"><span class="knob"></span></span></label>
+              </div>
+              <div class="row">
+                <div class="row-main"><span class="row-title">手动覆盖后自动恢复</span><span class="row-sub">多久后回到调度</span></div>
+                <div class="inline-field"><input type="number" min="0" value="30"><span class="label">分钟</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="action-row">
+                <button class="btn">导出配置</button>
+                <button class="btn">导入配置</button>
+                <button class="btn ghost">恢复默认</button>
+                <button class="btn ghost">打开日志</button>
+              </div>
+              <div class="row" style="margin-top:14px">
+                <div class="row-main"><span class="row-title">数据目录</span><span class="row-sub">%APPDATA%\HueVibe</span></div>
+                <button class="btn">打开数据目录</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 关于与更新 -->
+          <section class="section" data-section="about">
+            <div class="page-title">关于与更新</div>
+            <div class="card">
+              <div class="row">
+                <div class="row-main"><span class="row-title" id="appVersion">随光 HueVibe v0.9.x</span></div>
+                <button class="btn primary">检查更新</button>
+              </div>
+              <div class="row">
+                <div class="row-main"><span class="row-title">启动时自动检查更新</span></div>
+                <label class="switch"><input type="checkbox" data-setting="checkForUpdates" data-type="bool" checked><span class="track"><span class="knob"></span></span></label>
+              </div>
+              <div class="hint" style="margin-top:6px">已是最新版本。<a class="link" href="#" aria-disabled="true">在 GitHub 上查看发布页面</a></div>
+              <div class="hint" style="margin-top:10px"><span class="app-name">随光</span> 是跟随昼夜自动调整屏幕的轻量护眼小工具；托盘常驻、被动跟随，偶尔查看即可。</div>
+            </div>
+          </section>
+
+        </main>
+        <div class="content-foot">
+          <div class="snap-hint" id="snapHint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            <span id="snapHintText">继续滚动，切到「调度」</span>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mask" id="donateMask" style="display:none">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="支持作者">
+    <h3 id="donateTitle">高山流水遇<span class="gold">知音</span></h3>
+    <div class="sub">随意支持，谢君相助</div>
+
+    <div class="qr-card">
+      <span class="qr-tag">
+        <svg width="10" height="10" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="0" width="3" height="2" fill="#F7BE2E"/><rect x="2" y="5" width="3" height="2" fill="#F7BE2E"/>
+          <rect x="0" y="2" width="2" height="3" fill="#F7BE2E"/><rect x="5" y="2" width="2" height="3" fill="#F7BE2E"/>
+          <rect x="2" y="2" width="3" height="3" fill="#F7BE2E"/>
+          <rect x="3" y="1" width="1" height="1" fill="#FFF0C4"/><rect x="1" y="3" width="1" height="1" fill="#FFF0C4"/>
+          <rect x="5" y="3" width="1" height="1" fill="#FFF0C4"/><rect x="3" y="5" width="1" height="1" fill="#FFF0C4"/>
+          <rect x="3" y="2" width="1" height="3" fill="#FFF0C4"/><rect x="2" y="3" width="3" height="1" fill="#FFF0C4"/>
+          <rect x="3" y="3" width="1" height="1" fill="#FFFFFF"/>
+        </svg>
+        微信扫一扫
+      </span>
+      <img src="../../assets/reward-qrcode-plate.png" alt="微信赞赏码">
+    </div>
+
+    <div class="modal-foot">
+      <a class="link" href="https://donate.techisle.top/" target="_blank" rel="noopener">没有微信？前往我的捐赠页 ↗</a>
+      <button class="donate-key" onclick="closeDonate()">关闭</button>
+    </div>
+  </div>
+</div>
+<script src="js/bridge.js"></script>
+<script src="js/state.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/vines.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
