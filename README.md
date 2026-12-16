@@ -102,7 +102,7 @@ Baseline numbers are prototype (mock-state) measurements, not release targets.
 
 | File | Contents |
 |---|---|
-| `settings.schema.json` | 31-field settings model, backward-compatible with the legacy config |
+| `settings.schema.json` | 30-field settings model, backward-compatible with the legacy config |
 | `commands.md` | Invokable commands and payload / return types |
 | `events.md` | Events emitted to the frontend |
 | `bridge.d.ts` | `LSBridge.invoke / on / off` TypeScript declarations |
