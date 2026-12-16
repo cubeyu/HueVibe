@@ -24,7 +24,7 @@
 | Liquid Glass 液态玻璃 | ![液态玻璃 深色](./docs/screenshots/liquid-dark.png) | ![液态玻璃 浅色](./docs/screenshots/liquid-light.png) |
 | Pixel 像素方块 | ![Pixel 深色](./docs/screenshots/style-mc-dark.png) | ![Pixel 浅色](./docs/screenshots/style-mc-light.png) |
 
-*设置主窗口 + 托盘速调卡；原型状态，后端未接入。*
+*两个独立窗口：设置主窗 + 托盘速调面板；此处并排构图仅为设计评审用，不作为壳加载页面。原型状态，后端未接入。*
 
 ## MVP 功能清单
 
@@ -65,7 +65,16 @@
 仓库当前为高保真前端原型（原生 HTML/CSS/JS，无框架），位于 `shared/web/`：
 
 - **在线预览**：https://aka.doubaocdn.com/s/xlDutq1rT0 —— v16 液态玻璃基线的托管 HTML 原型；后端未接入，演示数据仅作示意。
-- 浏览器打开 `shared/web/index.html`（设置主窗 + 托盘卡并排）；`shared/web/tray.html` 为托盘卡独立预览。
+### 窗口模型（两个独立窗口）
+
+成品为两个独立窗口，各自有独立尺寸、位置与生命周期，互不内嵌：
+
+- **主窗** —— `shared/web/index.html`：设置、调度、护眼、壁纸、通用、关于。仅从托盘面板「打开主窗口」、桌面快捷方式或全局热键唤起。
+- **托盘速调面板** —— `shared/web/tray.html`：点托盘图标或热键弹出，含浅 / 深 / 自动速切、护眼快捷操作，以及「打开主窗口」「退出」；失焦或再点托盘关闭。
+
+程序启动后后台驻留托盘，默认不开主窗、不弹面板。托盘卡 markup 只维护在 `tray.html`，`index.html` 不再拷贝一份；并排截图仅为设计评审构图，不进任何壳加载页。
+
+- 浏览器打开 `shared/web/index.html` 预览主窗；`shared/web/tray.html` 为托盘速调面板独立预览。
 - 语言跟随系统；可加 `?lang=zh` / `?lang=en` 覆盖。中文显示**随光**，英文显示 **HueVibe**。
 - `LightSwitch-Tauri原型.html` 为遗留单文件参考，不再作为新源。
 
@@ -136,8 +145,8 @@ M5 按包体、内存占用、启动速度、稳定性实测对比后再定主�
 ```
 .
 ├── shared/web/                  # 共享前端（原型新源）
-│   ├── index.html                # 设置主窗 + 托盘卡并排
-│   ├── tray.html                 # 托盘速调卡独立预览
+│   ├── index.html                # 主窗：设置 / 调度 / 护眼 / 壁纸 / 通用 / 关于
+│   ├── tray.html                 # 托盘速调面板，独立窗口（唯一 markup 来源）
 │   ├── css/app.css               # 设计令牌 + 四风格样式
 │   ├── js/bridge.js              # Bridge 抽象：真实后端探测 → 浏览器 mock 兜底
 │   ├── js/state.js              # 配置读写 / 前端状态

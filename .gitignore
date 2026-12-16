@@ -10,6 +10,14 @@ LightSwitch-画布预览.html
 # Local unreferenced asset (full donation poster; the plate used by the prototype is kept)
 assets/reward-qrcode.png
 
+# Build artifacts (shell tracks source only; caches/binaries are local)
+*.exe
+*.dll
+*.pdb
+app/tauri/target/
+app/tauri/gen/
+app/mygo/huevibe-mygo.exe
+
 # OS / editor
 Thumbs.db
 .DS_Store

@@ -174,12 +174,12 @@
     background-size:160px 160px}
   .stage{position:relative;z-index:1}
 
-  /* ============ 纯产品视图：速调面板悬浮在设置窗左侧 ============ */
+  /* ============ 双窗模型：主窗（index.html）与托盘速调面板（tray.html）各自独立成页 ============ */
   .stage{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center;max-width:1280px;margin:0 auto}
   .col{display:flex;flex-direction:column;gap:14px}
-  /* 宽屏并排：托盘列固定 340，设置窗列弹性至多 900；窄屏换行堆叠，二者均自适应容器宽度 */
-  .col:first-child{flex:0 0 340px}
-  .col:last-child{flex:1 1 900px;max-width:900px;min-width:0}
+  /* 主窗列弹性至多 900；托盘速调列固定 340。并排构图仅用于设计评审截图，不进壳加载页。 */
+  .col:has(.panel.window){flex:1 1 900px;max-width:900px;min-width:0}
+  .col:has(.panel.quick){flex:0 0 340px}
 
   /* ============ 通用控件 ============ */
   .panel{background:var(--window);border:1px solid var(--control-border);border-radius:var(--r-large-card);
