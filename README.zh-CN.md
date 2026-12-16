@@ -82,14 +82,16 @@
 
 两条壳轨位于 `app/`，共用 `shared/web/`，不复制前端资源：
 
-- **Go 轨（`app/mygo/`）** — Windows 可运行。M2 唯一接通真实系统的链路是系统主题深浅切换
-  （注册表 `AppsUseLightTheme` / `SystemUsesLightTheme`）；其余能力保持 mock 占位。
+- **Go 轨（`app/mygo/`）** — Windows 可运行。已接通的真实系统链路：系统主题深浅切换
+  （注册表 `AppsUseLightTheme` / `SystemUsesLightTheme`）与设置落盘到
+  `%APPDATA%\HueVibe\config.json`；双窗生命周期（启动驻留托盘、面板切换、唤起主窗、关闭回托盘）
+  在 Go WebView2 适配器内实现。其余能力保持 mock 占位。
   - 前置：Go 1.27+、WebView2 运行时。
   - 开窗：`cd app/mygo; go run .`
   - 命令行：`go run . --apply light|dark`、`go run . --toggle`。
   - 原型基线（包体 / 内存 / 启动耗时）见 `app/mygo/README.md`。
-- **Tauri v2 轨（`app/tauri/`）** — 仅骨架；MSVC Rust 工具链下可构建并加载共享前端，
-  命令分发为占位，待 M3 起逐步接入。
+- **Tauri v2 轨（`app/tauri/`）** — 在 MSVC Rust 工具链上镜像同一套双窗生命周期、设置落盘与
+  注册表主题切换；其余命令仍为占位，待后续里程碑接入。
 
 基线数字为原型（mock 态）实测，非发布版指标。
 
@@ -99,7 +101,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `settings.schema.json` | 30 项配置模型，兼容旧配置 |
+| `settings.schema.json` | 31 项配置模型，兼容旧配置 |
 | `commands.md` | 可调用命令及载荷 / 返回类型 |
 | `events.md` | 向前端派发的事件 |
 | `bridge.d.ts` | `LSBridge.invoke / on / off` TypeScript 类型声明 |
