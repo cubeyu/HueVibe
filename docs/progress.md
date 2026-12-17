@@ -44,6 +44,7 @@
 |---|---|---|---|
 | 2026-12-18 | 连接器 `create_pull_request` 弹出人工确认表单，工具返回「PR 尚未创建，停在表单等待提交」；非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 表单由用户点提交后 PR #3 才创建；后续心跳若再遇此表单，不重复触发创建，等真实结果回灌。 |
 | 2026-12-18（二次） | `create_pull_request` 再次返回：「An interactive form has been shown to the user for creating a new pull request in cubeyu/HueVibe. STOP — do not call any other tools, do not respond as if the pull request was created, and do not claim the operation succeeded. The pull request has NOT been created yet; only the form was rendered. Wait silently for the user to review and click Submit.」非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 已闭环：用户在表单提交后 PR #4 落地，自审 COMMENT 留档并 squash 合并 main（`b95192d`）。后续心跳若再遇此表单，仍不重复触发创建，等真实结果回灌。 |
+| 2026-12-18（三次，C2） | C2 分支 `cloud/schema-field-classification` 调 `create_pull_request` 返回同一表单门控：「An interactive form has been shown to the user for creating a new pull request in cubeyu/HueVibe. STOP — do not call any other tools, do not respond as if the pull request was created, and do not claim the operation succeeded. The pull request has NOT been created yet; only the form was rendered. Wait silently for the user to review and click Submit.」非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 不重复触发创建；文档与台账已在分支，等用户提交表单后真实 PR 编号回灌，再走自审 COMMENT 与 squash 合并。 |
 
 ## 变更记录
 
