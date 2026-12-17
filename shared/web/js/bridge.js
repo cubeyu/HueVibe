@@ -56,10 +56,22 @@
 
   /* ---- mock 内存 ---- */
   var mockSettings = clone(DEFAULT_SETTINGS);
-  var mockState = { lastTheme: 'dark', breakTimer: null };
+  var mockState = { lastTheme: 'dark', breakTimer: null, suspend: { active: false, remainingMinutes: 0 } };
   var listeners = Object.create(null);
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+  /* 数值兜底：NaN/Infinity 回退 fallback，再按 [min,max] 截断 */
+  function clampNum(v, min, max, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  /* 枚举兜底：不在允许集合内则回退 fallback */
+  function pickEnum(v, allowed, fallback) {
+    return allowed.indexOf(v) >= 0 ? v : fallback;
+  }
 
   function emit(event, payload) {
     var subs = listeners[event];
@@ -100,7 +112,7 @@
       var apps = system;
       mockState.lastTheme = system;
       emit('theme-changed', { system: system, apps: apps });
-      emit('tray-quick-toggle', { mode: applied, system: system, apps: apps });
+      emit('tray-quick-toggle', { mode: applied });
       return { mode: applied, system: system, apps: apps };
     },
 
@@ -108,7 +120,7 @@
       var next = mockState.lastTheme === 'light' ? 'dark' : 'light';
       mockState.lastTheme = next;
       emit('theme-changed', { system: next, apps: next });
-      emit('tray-quick-toggle', { mode: next, system: next, apps: next });
+      emit('tray-quick-toggle', { mode: next });
       return { mode: next };
     },
 
@@ -121,7 +133,11 @@
 
     'wallpaper.pick': function () { return { path: '' }; },
     'wallpaper.openFolder': function () { return undefined; },
-    'wallpaper.apply': function () { return { ok: false }; },
+    'wallpaper.apply': function () {
+      // mock：不触碰系统壁纸；ok 仅反映当前配置是否齐备（开关开启且至少一张壁纸路径）
+      var ok = mockSettings.changeWallpaper && !!(mockSettings.lightWallpaper || mockSettings.darkWallpaper);
+      return { ok: ok };
+    },
 
     'startup.set': function (payload) {
       mockSettings.runAtStartup = !!(payload && payload.enabled);
@@ -149,7 +165,7 @@
     },
 
     'eyecare.preset': function (payload) {
-      var preset = (payload && payload.preset) || mockSettings.eyecarePreset;
+      var preset = pickEnum(payload && payload.preset, ['night', 'reading', 'office'], mockSettings.eyecarePreset);
       mockSettings.eyecarePreset = preset;
       emit('eyecare-changed', {
         preset: preset,
@@ -161,7 +177,7 @@
 
     'eyecare.setTemperature': function (payload) {
       mockSettings.eyecareEnabled = !!(payload && payload.enabled);
-      mockSettings.eyecareTemperature = Number(payload && payload.temperature);
+      mockSettings.eyecareTemperature = clampNum(payload && payload.temperature, 0, 100, 42);
       emit('eyecare-changed', {
         preset: mockSettings.eyecarePreset,
         temperature: mockSettings.eyecareTemperature,
@@ -175,8 +191,8 @@
     },
 
     'brightness.setTarget': function (payload) {
-      var day = Number(payload && payload.day);
-      var night = Number(payload && payload.night);
+      var day = clampNum(payload && payload.day, 0, 100, 80);
+      var night = clampNum(payload && payload.night, 0, 100, 35);
       mockSettings.brightnessDayTarget = day;
       mockSettings.brightnessNightTarget = night;
       emit('brightness-changed', { day: day, night: night });
@@ -185,8 +201,8 @@
 
     'break.config': function (payload) {
       mockSettings.breakEnabled = !!(payload && payload.enabled);
-      mockSettings.breakMode = (payload && payload.mode) || mockSettings.breakMode;
-      mockSettings.breakIntervalMinutes = Number(payload && payload.intervalMinutes);
+      mockSettings.breakMode = pickEnum(payload && payload.mode, ['20-20-20', 'pomodoro'], mockSettings.breakMode);
+      mockSettings.breakIntervalMinutes = clampNum(payload && payload.intervalMinutes, 1, 180, 45);
 
       // mock 提醒计时器：真实后端由调度服务到期派发；mock 下仅在浏览器内挂一个定时器演示链路。
       if (mockState.breakTimer) { clearTimeout(mockState.breakTimer); mockState.breakTimer = null; }
@@ -206,15 +222,17 @@
     },
 
     'suspend.set': function (payload) {
-      var minutes = Number(payload && payload.durationMinutes) || mockSettings.suspendDurationMinutes;
+      var minutes = pickEnum(payload && payload.durationMinutes, [15, 60, 240], mockSettings.suspendDurationMinutes);
       mockSettings.suspendEnabled = true;
       mockSettings.suspendDurationMinutes = minutes;
+      mockState.suspend = { active: true, remainingMinutes: minutes };
       emit('suspend-changed', { active: true, remainingMinutes: minutes });
       return { ok: true, active: true, remainingMinutes: minutes };
     },
 
     'suspend.status': function () {
-      return { active: false, remainingMinutes: 0 };
+      // mock：无真实倒计时，状态在 suspend.set / 恢复前保持当前值
+      return clone(mockState.suspend);
     }
   };
 

@@ -33,6 +33,18 @@ Keep the four files in sync; do not introduce a new UI-only setting that bypasse
 
 - 新增命令 / 事件 / 配置项时，先改 `shared/contract/` 四件套，再动界面或后端；四者保持同步。
 
+## Verify locally
+
+No build step is required for the frontend. After editing the contract, bridge mock, or bindings, run the consistency check (Node 18+):
+
+```
+node scripts/check-contract.mjs
+```
+
+It verifies that schema fields, mock command handlers, event producers, and `data-setting` bindings all line up; exit code 0 means they are in sync.
+
+- 前端无需构建；改动契约、bridge mock 或控件绑定后，运行 `node scripts/check-contract.mjs`，核对设置字段 / 命令 / 事件 / 绑定口径一致（退出码 0 即通过）。
+
 ## Branch and commit conventions
 
 - Branch from `main`; use short descriptive branches such as `feat/eye-care-presets`, `fix/tray-toggle`.

@@ -122,8 +122,44 @@ export interface LSBridge {
   off(event: string, cb: (payload: unknown) => void): void;
 }
 
+/** 前端状态层（state.js）：经 bridge 读写 settings，订阅配置变更 */
+export interface HVState {
+  init(): Promise<AppSettings>;
+  get(): AppSettings;
+  isReady(): boolean;
+  update(patch: Partial<AppSettings>): Promise<AppSettings>;
+  subscribe(cb: (settings: AppSettings) => void): () => void;
+}
+
+/** 语言层（i18n.js）：仅切换产品名等静态文案 */
+export interface HVi18n {
+  lang: 'zh' | 'en';
+  appName: string;
+  apply(): void;
+}
+
+/** 花藤像素格（vines.js）：stem/flowers 为 [x, y, w, h, inkIndex] 数组 */
+export type HVCell = [number, number, number, number, number];
+export interface HVVine {
+  pos: 'tl' | 'tr' | 'bl' | 'br';
+  first: number;
+  cols: number;
+  rows: number;
+  stem: HVCell[];
+  flowers: HVCell[][];
+}
+export interface HVVines {
+  INKS: Record<'light' | 'dark', string[]>;
+  VINES: HVVine[];
+}
+
 declare global {
   interface Window {
     LSBridge: LSBridge;
+    /** bridge.js 别名，便于 state/i18n 层引用 */
+    HVBridge: LSBridge;
+    HVState: HVState;
+    HVi18n: HVi18n;
+    HVVines: HVVines;
   }
 }
