@@ -38,25 +38,25 @@
 
       <div class="quick-actions">
         <div class="seg" id="quickSeg">
-          <button class="seg-btn" data-theme="light" onclick="window.LSBridge&&window.LSBridge.invoke('appearance.apply',{mode:'light'});setHero('light')">浅色</button>
-          <button class="seg-btn active" data-theme="dark" onclick="window.LSBridge&&window.LSBridge.invoke('appearance.apply',{mode:'dark'});setHero('dark')">深色</button>
-          <button class="seg-btn" data-theme="auto" onclick="window.LSBridge&&window.LSBridge.invoke('appearance.apply',{mode:'auto'});setHero('auto')">恢复自动</button>
+          <button class="seg-btn" data-theme="light" data-i18n="theme.light" onclick="window.LSBridge&&window.LSBridge.invoke('appearance.apply',{mode:'light'});setHero('light')">浅色</button>
+          <button class="seg-btn active" data-theme="dark" data-i18n="theme.dark" onclick="window.LSBridge&&window.LSBridge.invoke('appearance.apply',{mode:'dark'});setHero('dark')">深色</button>
+          <button class="seg-btn" data-theme="auto" data-i18n="tray.auto" onclick="window.LSBridge&&window.LSBridge.invoke('appearance.apply',{mode:'auto'});setHero('auto')">恢复自动</button>
         </div>
       </div>
 
       <div class="quick-mode">
         <div class="row" style="padding:0">
           <div class="row-main">
-            <span class="row-title">调度方式</span>
-            <span class="row-sub" id="quickModeSub">跟随 Windows 夜间模式</span>
+            <span class="row-title" data-i18n="schedule.mode">调度方式</span>
+            <span class="row-sub" id="quickModeSub" data-i18n="schedule.windows">跟随 Windows 夜间模式</span>
           </div>
         </div>
         <div class="row" style="padding:10px 0 0">
           <div class="seg seg-mode">
-            <button class="seg-btn">关闭</button>
-            <button class="seg-btn">定时</button>
-            <button class="seg-btn active">日出日落</button>
-            <button class="seg-btn">夜间模式</button>
+            <button class="seg-btn" data-i18n="common.off">关闭</button>
+            <button class="seg-btn" data-i18n="schedule.fixed">定时</button>
+            <button class="seg-btn active" data-i18n="schedule.sunrise">日出日落</button>
+            <button class="seg-btn" data-i18n="schedule.windows">夜间模式</button>
           </div>
         </div>
       </div>
@@ -64,14 +64,14 @@
       <div class="quick-mode">
         <div class="row" style="padding:0">
           <div class="row-main">
-            <span class="row-title">护眼档</span>
-            <span class="row-sub">护眼 / 正常</span>
+            <span class="row-title" data-i18n="tray.eyecare">护眼档</span>
+            <span class="row-sub" data-i18n="tray.eyecare.sub">护眼 / 正常</span>
           </div>
         </div>
         <div class="row" style="padding:10px 0 0">
           <div class="seg">
-            <button class="seg-btn active">护眼</button>
-            <button class="seg-btn">正常</button>
+            <button class="seg-btn active" data-i18n="eyecare.on">护眼</button>
+            <button class="seg-btn" data-i18n="common.normal">正常</button>
           </div>
         </div>
       </div>
@@ -79,8 +79,8 @@
       <div class="quick-mode">
         <div class="row" style="padding:0">
           <div class="row-main">
-            <span class="row-title">护眼色温</span>
-            <span class="row-sub">降低蓝光，偏暖显示</span>
+            <span class="row-title" data-i18n="eyecare.temp">护眼色温</span>
+            <span class="row-sub" data-i18n="eyecare.temp.sub">降低蓝光，偏暖显示</span>
           </div>
         </div>
         <div class="slider-row" style="padding:8px 0 0">
@@ -90,10 +90,10 @@
       </div>
 
       <div class="quick-foot">
-        <span class="foot-label" id="quickFootLabel">日出日落</span>
+        <span class="foot-label" id="quickFootLabel" data-i18n="schedule.sunrise">日出日落</span>
         <div class="foot-actions">
-          <button class="btn primary" onclick="window.LSBridge && window.LSBridge.invoke('app.openMainWindow')">打开主窗口</button>
-          <button class="btn ghost" onclick="window.LSBridge && window.LSBridge.invoke('app.quit')">退出</button>
+          <button class="btn primary" data-i18n="hk.mainWindow" onclick="window.LSBridge && window.LSBridge.invoke('app.openMainWindow')">打开主窗口</button>
+          <button class="btn ghost" data-i18n="tray.quit" onclick="window.LSBridge && window.LSBridge.invoke('app.quit')">退出</button>
         </div>
       </div>
     </div>
