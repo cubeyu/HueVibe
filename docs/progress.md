@@ -5,7 +5,7 @@
 ## 基线
 
 - 仓库：`github.com/cubeyu/HueVibe`，默认分支 `main`。
-- 最近合并：PR #3 `feat(i18n): dictionary-based static text binding foundation (C1a)`（main 基线 `9f74962`，squash）；此前 PR #2 `665b6b4`、PR #1 `672d941`。
+- 最近合并：PR #4 `feat(i18n): localize control labels, options and dynamic copy (C1b)`（main 基线 `b95192d`，squash）；此前 PR #3 `9f74962`、PR #2 `665b6b4`、PR #1 `672d941`。
 - 里程碑总览（见 README）：M0 共享前端 + 契约 + mock → M1 双壳骨架 → M2 主题调度 / 色温 / 亮度 → M3 壁纸跨屏调度 → M4 托盘 / 热键 / 自启 / 休息提醒 / 挂起 → M5 打包实测与主线栈决策。
 
 ## 环境分工
@@ -19,7 +19,7 @@
 | 序号 | 工作项 | 状态 | 说明 / 验收 |
 |---|---|---|---|
 | C1a | i18n 基础设施 + 导航 / 标题静态切片 | done | PR #3 squash `9f74962`；字典 zh/en + `t(key, vars)` + `data-i18n` / `data-i18n-title` / `data-i18n-placeholder` 回填；标题栏、侧边导航、六个页面标题、托盘头部已迁移。验收实测：`node --check shared/web/js/i18n.js` 通过；契约 30 字段 / 23 命令 / 9 事件一致；无头 Chromium 双页 × zh/en `SW=765 ≤ IW=780` 无横向溢出、`ERR=` 空。 |
-| C1b | i18n 控件标签 / 选项 / JS 动态文案切片 | in progress | 分支 `cloud/i18n-remaining`（从 main `b42a58b` 切出）；`index.html` / `tray.html` / `js/i18n.js` / `js/app.js` 四文件已推远端并逐文件 blob SHA 比对一致。字典 zh/en 各 155 键、HTML+JS 引用 144 键无缺键；`node --check` 5 个 JS 通过；契约 30 字段 / 23 命令 / 9 事件；无头 Chromium 双页 × zh/en 共 4 组无横向溢出、console ERR=0、资源 404=0。PR 待连接器人工表单提交，编号回灌后标 done。刻意未切片：调度演示时刻提示、壁纸产品名提示、关于页含链接 / 产品名文案、托盘 hero-detail mock 时刻；捐赠弹窗锁定文案与外链原样未动。 |
+| C1b | i18n 控件标签 / 选项 / JS 动态文案切片 | done | PR #4 squash `b95192d`（分支 `cloud/i18n-remaining`，从 main `b42a58b` 切出）；`index.html` / `tray.html` / `js/i18n.js` / `js/app.js` 四文件。字典 zh/en 各 155 键、HTML+JS 引用 144 键无缺键；`node --check` 5 个 JS 通过；契约 30 字段 / 23 命令 / 9 事件；无头 Chromium 双页 × zh/en 共 4 组无横向溢出、console ERR=0、资源 404=0；合并后 main 复跑上述检查全绿。刻意未切片：调度演示时刻提示、壁纸产品名提示、关于页含链接 / 产品名文案、托盘 hero-detail mock 时刻；捐赠弹窗锁定文案与外链原样未动。 |
 | C2 | schema 未绑定字段分类核对 | todo | 逐一核对 schema 30 字段：哪些应在前端绑定控件、哪些为纯展示态、哪些待壳后端；补契约说明或补绑定，未入 schema 的展示态在台账标注。 |
 | C3 | mock 事件生产者补齐 | todo | 对照 `events.md`，在 bridge mock 内补齐可本地演示的事件派发链路；`nightlight-changed` 待后端调度链路，保持白名单，不伪造系统夜灯状态。 |
 | C4 | 前端静态自检扩展 | todo | 在 `scripts/check-contract.mjs` 之外补 DOM 冒烟能力：双页 × 4 风格 × 深浅渲染，console 错误 / 资源 404 / 横向溢出为 0；无第三方依赖优先。 |
@@ -43,10 +43,11 @@
 | 日期 | 现象 / 报错原文 | 归属 | 处置 |
 |---|---|---|---|
 | 2026-12-18 | 连接器 `create_pull_request` 弹出人工确认表单，工具返回「PR 尚未创建，停在表单等待提交」；非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 表单由用户点提交后 PR #3 才创建；后续心跳若再遇此表单，不重复触发创建，等真实结果回灌。 |
-| 2026-12-18（二次） | `create_pull_request` 再次返回：「An interactive form has been shown to the user for creating a new pull request in cubeyu/HueVibe. STOP — do not call any other tools, do not respond as if the pull request was created, and do not claim the operation succeeded. The pull request has NOT been created yet; only the form was rendered. Wait silently for the user to review and click Submit.」非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 不重复触发创建；四文件已在 `cloud/i18n-remaining` 分支，等用户提交表单后真实 PR 编号回灌，再走自审 COMMENT 与 squash 合并。 |
+| 2026-12-18（二次） | `create_pull_request` 再次返回：「An interactive form has been shown to the user for creating a new pull request in cubeyu/HueVibe. STOP — do not call any other tools, do not respond as if the pull request was created, and do not claim the operation succeeded. The pull request has NOT been created yet; only the form was rendered. Wait silently for the user to review and click Submit.」非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 已闭环：用户在表单提交后 PR #4 落地，自审 COMMENT 留档并 squash 合并 main（`b95192d`）。后续心跳若再遇此表单，仍不重复触发创建，等真实结果回灌。 |
 
 ## 变更记录
 
 - 2026-12-17：建立云侧台账；基线 main `672d941`，PR #1 已合并；C1–C5 入队，C5 受 Go 版本阻塞。
 - 2026-12-18：PR #3 合并（squash `9f74962`），C1a 完成；main 基线推进至 `9f74962`；C1b 控件标签 / 动态文案切片入队续做。
 - 2026-12-18（C1b）：分支 `cloud/i18n-remaining` 推送四文件；本地验收全绿（键覆盖 155/155/144、JS 语法、契约 30/23/9、双语双页渲染 4 组 RENDER_OK）；PR 创建停在连接器人工表单，编号待回灌。
+- 2026-12-18（C1b 合并）：PR #4 经表单提交落地，自审 COMMENT 无阻塞，squash 合并 main（`b95192d`）；合并后 main 复跑 JS 语法 / 契约 / 键覆盖 / 双语双页渲染 / 锁定文案抽样全绿；C1b 标 done，下一项 C2（schema 字段分类核对）。
