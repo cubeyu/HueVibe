@@ -56,7 +56,7 @@
 
   /* ---- mock 内存 ---- */
   var mockSettings = clone(DEFAULT_SETTINGS);
-  var mockState = { lastTheme: 'dark', breakTimer: null, suspend: { active: false, remainingMinutes: 0 } };
+  var mockState = { lastTheme: 'dark', breakTimer: null, suspendTimer: null, suspend: { active: false, remainingMinutes: 0 } };
   var listeners = Object.create(null);
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
@@ -150,7 +150,8 @@
 
     'update.check': function () {
       var result = { available: false, version: '0.9.x', url: '', notes: '已是最新版本。' };
-      emit('update-available', result);
+      // 契约触发时机为「检测到新版本」；mock 下恒为最新，不派发 update-available
+      if (result.available) emit('update-available', { version: result.version, url: result.url, notes: result.notes });
       return result;
     },
 
@@ -208,8 +209,13 @@
       if (mockState.breakTimer) { clearTimeout(mockState.breakTimer); mockState.breakTimer = null; }
       if (mockSettings.breakEnabled && mockSettings.breakIntervalMinutes > 0) {
         var ms = mockSettings.breakIntervalMinutes * 60 * 1000;
+        // 配置时点快照模式与提示文案；到点派发的载荷按 events.md：{ mode, message }
+        var reminderMode = mockSettings.breakMode;
+        var reminderMessage = reminderMode === 'pomodoro'
+          ? '番茄钟：休息 5 分钟后回到专注'
+          : '20-20-20：远眺 20 秒，让眼睛休息一下';
         mockState.breakTimer = setTimeout(function () {
-          emit('break-reminder', { mode: mockSettings.breakMode, message: '20-20-20：远眺 20 秒，让眼睛休息一下' });
+          emit('break-reminder', { mode: reminderMode, message: reminderMessage });
         }, ms);
       }
 
@@ -227,6 +233,14 @@
       mockSettings.suspendDurationMinutes = minutes;
       mockState.suspend = { active: true, remainingMinutes: minutes };
       emit('suspend-changed', { active: true, remainingMinutes: minutes });
+
+      // mock 自动恢复：真实后端到时由调度服务恢复；mock 内挂定时器演示「恢复」事件链路。
+      if (mockState.suspendTimer) { clearTimeout(mockState.suspendTimer); mockState.suspendTimer = null; }
+      mockState.suspendTimer = setTimeout(function () {
+        mockState.suspend = { active: false, remainingMinutes: 0 };
+        emit('suspend-changed', { active: false, remainingMinutes: 0 });
+      }, minutes * 60 * 1000);
+
       return { ok: true, active: true, remainingMinutes: minutes };
     },
 
