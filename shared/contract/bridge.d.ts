@@ -106,7 +106,7 @@ export interface CommandReturnMap {
 export interface EventPayloadMap {
   "theme-changed": { system: "light" | "dark"; apps: "light" | "dark" };
   "nightlight-changed": { on: boolean };
-  "schedule-tick": { mode: number; nextChange: string; reason: string };
+  "schedule-tick": { mode: number; nextChange: string | null; reason: string };
   "update-available": { version: string; url: string; notes: string };
   "tray-quick-toggle": { mode: ThemeMode };
   "eyecare-changed": { preset: EyecarePreset; temperature: number; enabled: boolean };
