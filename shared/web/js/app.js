@@ -51,7 +51,12 @@
         if (snapHint) snapHint.classList.add('hide');
       } else {
         if (snapHint) snapHint.classList.remove('hide');
-        if (snapHintText) snapHintText.textContent = '继续滚动，切到「' + labelOfNav(snapSections[idx + 1].dataset.section) + '」';
+        if (snapHintText) {
+          var navLabel = labelOfNav(snapSections[idx + 1].dataset.section);
+          snapHintText.textContent = global.HVi18n
+            ? global.HVi18n.t('scroll.hint', { nav: navLabel })
+            : navLabel;
+        }
       }
     }
     contentEl.addEventListener('scroll', spy);
@@ -155,9 +160,9 @@
 
   /* ---- 主题英雄区联动（面板 + 设置窗同步）---- */
   var HERO = {
-    light: { title: '浅色外观', sub: '手动浅色 · 覆盖调度', ico: 'sun' },
-    dark:  { title: '深色外观', sub: '日出日落 · 目标深色', ico: 'moon' },
-    auto:  { title: '自动调度', sub: '跟随调度策略 · 手动覆盖已恢复', ico: 'auto' }
+    light: { titleKey: 'hero.light.title', subKey: 'hero.light.sub', ico: 'sun' },
+    dark:  { titleKey: 'hero.dark.title', subKey: 'hero.dark.sub', ico: 'moon' },
+    auto:  { titleKey: 'hero.auto.title', subKey: 'hero.auto.sub', ico: 'auto' }
   };
   var SVG = {
     sun: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>',
@@ -166,9 +171,16 @@
   };
   function setHero(mode) {
     var h = HERO[mode];
-    var t = $('quickTitle'); if (t) t.textContent = h.title;
-    var s = $('quickSub'); if (s) s.textContent = h.sub;
-    var p = $('quickPill'); if (p) p.textContent = mode === 'auto' ? '自动调度' : (mode === 'light' ? '手动浅色' : '手动深色');
+    var i18n = global.HVi18n;
+    var title = $('quickTitle');
+    if (title) title.textContent = i18n ? i18n.t(h.titleKey) : h.titleKey;
+    var sub = $('quickSub');
+    if (sub) sub.textContent = i18n ? i18n.t(h.subKey) : h.subKey;
+    var pill = $('quickPill');
+    if (pill) {
+      var pillKey = mode === 'auto' ? 'pill.auto' : (mode === 'light' ? 'pill.light' : 'pill.dark');
+      pill.textContent = i18n ? i18n.t(pillKey) : pillKey;
+    }
     var ico = $('quickHeroIco'); if (ico) ico.innerHTML = SVG[h.ico];
     var seg = $('quickSeg');
     if (seg) seg.querySelectorAll('.seg-btn').forEach(function (b) {
@@ -385,6 +397,10 @@
   /* ---- 启动：语言名落位 + 配置经 bridge 读取后回填控件 ---- */
   syncActiveStyleToDOM();
   if (global.HVi18n) global.HVi18n.apply();
+  // 语言回填后，按当前选中分段重绘托盘英雄区 / 胶囊，并刷新滚动提示文案
+  var activeHero = document.querySelector('#quickSeg .seg-btn.active');
+  setHero(activeHero && activeHero.dataset.theme ? activeHero.dataset.theme : 'dark');
+  if (contentEl) contentEl.dispatchEvent(new Event('scroll'));
   if (global.HVState) {
     global.HVState.init().then(function () { hydrateControls(); });
   }
