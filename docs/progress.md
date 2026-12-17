@@ -20,8 +20,8 @@
 |---|---|---|---|
 | C1a | i18n 基础设施 + 导航 / 标题静态切片 | done | PR #3 squash `9f74962`；字典 zh/en + `t(key, vars)` + `data-i18n` / `data-i18n-title` / `data-i18n-placeholder` 回填；标题栏、侧边导航、六个页面标题、托盘头部已迁移。验收实测：`node --check shared/web/js/i18n.js` 通过；契约 30 字段 / 23 命令 / 9 事件一致；无头 Chromium 双页 × zh/en `SW=765 ≤ IW=780` 无横向溢出、`ERR=` 空。 |
 | C1b | i18n 控件标签 / 选项 / JS 动态文案切片 | done | PR #4 squash `b95192d`（分支 `cloud/i18n-remaining`，从 main `b42a58b` 切出）；`index.html` / `tray.html` / `js/i18n.js` / `js/app.js` 四文件。字典 zh/en 各 155 键、HTML+JS 引用 144 键无缺键；`node --check` 5 个 JS 通过；契约 30 字段 / 23 命令 / 9 事件；无头 Chromium 双页 × zh/en 共 4 组无横向溢出、console ERR=0、资源 404=0；合并后 main 复跑上述检查全绿。刻意未切片：调度演示时刻提示、壁纸产品名提示、关于页含链接 / 产品名文案、托盘 hero-detail mock 时刻；捐赠弹窗锁定文案与外链原样未动。 |
-| C2 | schema 未绑定字段分类核对 | todo | 逐一核对 schema 30 字段：哪些应在前端绑定控件、哪些为纯展示态、哪些待壳后端；补契约说明或补绑定，未入 schema 的展示态在台账标注。 |
-| C3 | mock 事件生产者补齐 | todo | 对照 `events.md`，在 bridge mock 内补齐可本地演示的事件派发链路；`nightlight-changed` 待后端调度链路，保持白名单，不伪造系统夜灯状态。 |
+| C2 | schema 未绑定字段分类核对 | in progress | 分支 `cloud/schema-field-classification`（从 main `b767863` 切出）；新增 `shared/contract/field-binding.md` 分类表。实测：schema 30 字段、bridge `DEFAULT_SETTINGS` 30 键一致；HTML `data-setting` 绑定 23 个、未绑定 7 个（`changeSystem` / `changeApps` / `hotkeyEnabled` 待壳后端；`lightWallpaper` / `darkWallpaper` / `minimizeToTray` / `language` 前端控件待补）；未入 schema 的展示态控件已在文档 C 节标注。验收：契约检查 30/23/9、JS 语法 5 文件过、绑定一致性 BINDING_OK、双语双页渲染 4 组 RENDER_OK、锁定文案 LOCK_OK。PR 待连接器表单提交，编号回灌后标 done。 |
+| C3 | mock 事件生产者补齐 | in progress | 分支 `cloud/mock-event-producers`（从 main `b767863` 切出）；改 `shared/web/js/bridge.js` + `shared/contract/bridge.d.ts`。生产者对齐：`break-reminder` 按 mode 快照文案（20-20-20 / pomodoro）；`suspend-changed` 补进入 / mock 定时恢复（active:false, remainingMinutes:0）链路；`update-available` 仅在 available=true 时派发；d.ts `schedule-tick.nextChange` 补 `\| null`。验收：契约 30/23/9、JS 语法 5 文件过、Node 行为核对（模式文案 / 挂起进入恢复 / 条件派发 / nightlight 未伪造）通过、双语双页渲染 4 组 RENDER_OK、锁定文案 LOCK_OK；schema 仍 30 字段。PR 待连接器表单提交。 |
 | C4 | 前端静态自检扩展 | todo | 在 `scripts/check-contract.mjs` 之外补 DOM 冒烟能力：双页 × 4 风格 × 深浅渲染，console 错误 / 资源 404 / 横向溢出为 0；无第三方依赖优先。 |
 | C5 | Go 轨非 Windows 桩与跨平台测试 | blocked | 云主机 Go 1.23，`go.mod` 要求 go 1.27，版本偏低；仅可整理非 Windows 抽象桩与可跨平台单测，Windows 专属链路不在云侧编译。版本受限项标注「未核实」，不编造构建结果。 |
 
@@ -44,6 +44,7 @@
 |---|---|---|---|
 | 2026-12-18 | 连接器 `create_pull_request` 弹出人工确认表单，工具返回「PR 尚未创建，停在表单等待提交」；非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 表单由用户点提交后 PR #3 才创建；后续心跳若再遇此表单，不重复触发创建，等真实结果回灌。 |
 | 2026-12-18（二次） | `create_pull_request` 再次返回：「An interactive form has been shown to the user for creating a new pull request in cubeyu/HueVibe. STOP — do not call any other tools, do not respond as if the pull request was created, and do not claim the operation succeeded. The pull request has NOT been created yet; only the form was rendered. Wait silently for the user to review and click Submit.」非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 已闭环：用户在表单提交后 PR #4 落地，自审 COMMENT 留档并 squash 合并 main（`b95192d`）。后续心跳若再遇此表单，仍不重复触发创建，等真实结果回灌。 |
+| 2026-12-18（三次，C2） | `create_pull_request` 同一表单门控：「An interactive form has been shown to the user for creating a new pull request in cubeyu/HueVibe. STOP — do not call any other tools, do not respond as if the pull request was created, and do not claim the operation succeeded. The pull request has NOT been created yet; only the form was rendered. Wait silently for the user to review and click Submit.」非登录态丢失、非权限错误。 | GitHub OAuth 连接器 | 不重复触发创建；文档与台账已在 C2 分支，等用户提交表单后真实 PR 编号回灌，再走自审 COMMENT 与 squash 合并。 |
 
 ## 变更记录
 
@@ -51,3 +52,5 @@
 - 2026-12-18：PR #3 合并（squash `9f74962`），C1a 完成；main 基线推进至 `9f74962`；C1b 控件标签 / 动态文案切片入队续做。
 - 2026-12-18（C1b）：分支 `cloud/i18n-remaining` 推送四文件；本地验收全绿（键覆盖 155/155/144、JS 语法、契约 30/23/9、双语双页渲染 4 组 RENDER_OK）；PR 创建停在连接器人工表单，编号待回灌。
 - 2026-12-18（C1b 合并）：PR #4 经表单提交落地，自审 COMMENT 无阻塞，squash 合并 main（`b95192d`）；合并后 main 复跑 JS 语法 / 契约 / 键覆盖 / 双语双页渲染 / 锁定文案抽样全绿；C1b 标 done，下一项 C2（schema 字段分类核对）。
+- 2026-12-18（C2）：分支 `cloud/schema-field-classification` 推送分类文档 `shared/contract/field-binding.md`；实测 30/30/23/7 分类一致，未入 schema 的展示态已标注；契约检查 / JS 语法 / 绑定一致性 / 双语双页渲染 / 锁定文案抽样全绿；PR 创建待连接器表单提交。
+- 2026-12-18（C3）：分支 `cloud/mock-event-producers` 推送 `bridge.js` + `bridge.d.ts`；生产者对齐 events.md（break 模式文案、suspend 进入/恢复、update-available 条件派发、nextChange 类型补 null）；契约 / JS 语法 / Node 行为核对 / 双语双页渲染 / 锁定文案全绿；PR 创建待连接器表单提交。
