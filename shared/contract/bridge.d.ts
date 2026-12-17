@@ -131,11 +131,13 @@ export interface HVState {
   subscribe(cb: (settings: AppSettings) => void): () => void;
 }
 
-/** 语言层（i18n.js）：仅切换产品名等静态文案 */
+/** 语言层（i18n.js）：字典取值与静态文案回填 */
 export interface HVi18n {
   lang: 'zh' | 'en';
   appName: string;
   apply(): void;
+  /** 按键取当前语言文案；vars 用于 {占位符} 替换；缺键回退中文，再回退键名 */
+  t(key: string, vars?: Record<string, string>): string;
 }
 
 /** 花藤像素格（vines.js）：stem/flowers 为 [x, y, w, h, inkIndex] 数组 */
