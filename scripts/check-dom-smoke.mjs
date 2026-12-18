@@ -149,23 +149,29 @@ function launchBrowser(bin) {
     '--remote-debugging-port=0', '--window-size=780,900', '--about:blank',
   ], { stdio: ['ignore', 'pipe', 'pipe'] });
   let wsUrl = '';
+  let stderrBuf = '';
+  let exited = false;
   child.stderr.on('data', (d) => {
-    const m = String(d).match(/DevTools listening on (ws:\/\/\S+)/);
+    stderrBuf += String(d);
+    const m = stderrBuf.match(/DevTools listening on (ws:\/\/\S+)/);
     if (m) wsUrl = m[1];
   });
+  child.on('exit', () => { exited = true; });
   return { child, waitForUrl: async () => {
-    for (let i = 0; i < 30 && !wsUrl; i++) await sleep(100);
-    return wsUrl;
+    for (let i = 0; i < 80 && !wsUrl && !exited; i++) await sleep(100);
+    return { wsUrl, stderrBuf, exited };
   } };
 }
 
 const browser = launchBrowser(chromeBin);
-const wsUrl = await browser.waitForUrl();
-if (!wsUrl) {
+const launch = await browser.waitForUrl();
+if (!launch.wsUrl) {
   browser.child.kill();
-  console.error('✗ Chromium 启动后未给出 CDP 监听地址。');
+  const tail = launch.stderrBuf.trim().split('\n').slice(-3).join(' | ');
+  console.error(`✗ Chromium 启动后未给出 CDP 监听地址${launch.exited ? '（进程提前退出）' : ''}${tail ? `；stderr：${tail}` : ''}。`);
   process.exit(1);
 }
+const wsUrl = launch.wsUrl;
 
 const ws = new WebSocket(wsUrl);
 await new Promise((resolve, reject) => {
