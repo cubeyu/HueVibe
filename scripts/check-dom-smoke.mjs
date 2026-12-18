@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-dom-smoke.mjs — 共享前端 DOM 冒烟自检（无第三方 npm 依赖，Node 18+）
+ * check-dom-smoke.mjs — 共享前端 DOM 冒烟自检（无第三方 npm 依赖，Node 22+，内置全局 WebSocket；本机实测 v22.23.4）
  *
  * 两层：
  * A. 静态层（不依赖浏览器）：
