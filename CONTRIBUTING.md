@@ -45,7 +45,7 @@ It verifies that schema fields, mock command handlers, event producers, and `dat
 
 - 前端无需构建；改动契约、bridge mock 或控件绑定后，运行 `node scripts/check-contract.mjs`，核对设置字段 / 命令 / 事件 / 绑定口径一致（退出码 0 即通过）。
 
-The DOM smoke check renders both pages headlessly across the four styles (`fluent`, `tactile`, `liquid`, `mc`) and the two themes (`dark`, `light`). A Chromium/Chrome binary is required; override its path with the `CHROME_BIN` environment variable:
+The DOM smoke check renders both pages headlessly across the four styles (`fluent`, `tactile`, `liquid`, `mc`) and the two themes (`dark`, `light`). Requires Node 22+ (built-in global WebSocket) and a Chromium/Chrome binary; override the binary path with the `CHROME_BIN` environment variable:
 
 ```
 node scripts/check-dom-smoke.mjs
@@ -53,7 +53,7 @@ node scripts/check-dom-smoke.mjs
 
 It collects JS exceptions, `console.error`, failed or HTTP ≥ 404 resources, and horizontal overflow across the 16-group matrix (two pages × four styles × two themes). Exit code 0 means clean, 1 means a check failed, 2 means no browser binary was found (the browser layer is skipped — record the result as pending verification, not green).
 
-- DOM 冒烟检查在无头浏览器中按四套风格（`fluent` / `tactile` / `liquid` / `mc`）× 深浅两主题（`dark` / `light`）渲染双页；需要 Chromium/Chrome 可执行文件，可用 `CHROME_BIN` 环境变量覆盖路径：
+- DOM 冒烟检查在无头浏览器中按四套风格（`fluent` / `tactile` / `liquid` / `mc`）× 深浅两主题（`dark` / `light`）渲染双页；需要 Node 22+（内置全局 WebSocket）与 Chromium/Chrome 可执行文件，可用 `CHROME_BIN` 环境变量覆盖路径：
 
 ```
 node scripts/check-dom-smoke.mjs
