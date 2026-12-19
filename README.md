@@ -4,6 +4,8 @@
 
 > **随光 · HueVibe** — a lightweight Windows companion that adapts your screen to the day–night cycle. It follows sunrise and sunset to adjust system theme, eye-care color temperature and brightness, with break reminders and a tray-first, stay-out-of-the-way presence.
 
+> **Current version**: `0.1.0-pre` — pre-release prototype, no published git tag yet. See [milestone status](#milestone-status).
+
 ## Why HueVibe
 
 Most eye-care tools either pile on features, ship heavy installers with bundled extras, or only shift color temperature without touching the rest of the screen experience. HueVibe takes the opposite route:
@@ -26,7 +28,7 @@ Four built-in visual languages, each shown in dark and light:
 
 *Two independent windows — the main settings window and the tray quick panel; any side-by-side framing shown here is a review composition only, not a shell-loaded page. Prototype state; backend not connected.*
 
-## MVP features
+## Product goals (prototype UI; backend paths not connected)
 
 - **Theme scheduling** — follow system / light / dark / auto, by fixed hours or sunrise–sunset.
 - **Eye-care color temperature** — Night Warm / Reading Soft / Office Natural presets, linked to the schedule.
@@ -78,11 +80,11 @@ At launch the app stays in the background tray and opens neither window by defau
 - Language follows the system locale; append `?lang=zh` or `?lang=en` to override. Chinese shows **随光**, English shows **HueVibe**.
 - `LightSwitch-Tauri原型.html` is the legacy single-file reference and is no longer the active source.
 
-## Run the desktop shell (prototype)
+## Run the desktop shell (prototype, branch-only)
 
-Two shell tracks live under `app/`, sharing `shared/web/` with no duplicated frontend:
+The shell sources are **not** in the `main` checkout; they live on dedicated branches `app/mygo-shell` and `app/tauri-shell`, sharing `shared/web/` with no duplicated frontend. The commands below are Windows-only and must be run from those branches; shell-side completion has not been verified on the cloud Linux host.
 
-- **Go track (`app/mygo/`)** — runnable on Windows. Wired OS chains: the light/dark theme switch
+- **Go track (`app/mygo/`, branch `app/mygo-shell`)** — intended to run on Windows. Wired OS chains per the shell branch: the light/dark theme switch
   (registry `AppsUseLightTheme` / `SystemUsesLightTheme`) and settings persisted to
   `%APPDATA%\HueVibe\config.json`. The dual-window lifecycle (tray-resident at launch, panel toggle,
   open main window, close-to-tray) is implemented in the Go WebView2 adapter. Every other capability
@@ -91,7 +93,7 @@ Two shell tracks live under `app/`, sharing `shared/web/` with no duplicated fro
   - Window: `cd app/mygo; go run .`
   - CLI: `go run . --apply light|dark`, `go run . --toggle`.
   - See `app/mygo/README.md` for the prototype baseline (bundle size / memory / startup).
-- **Tauri v2 track (`app/tauri/`)** — mirrors the same dual-window lifecycle, settings persistence and
+- **Tauri v2 track (`app/tauri/`, branch `app/tauri-shell`)** — mirrors the same dual-window lifecycle, settings persistence and
   registry theme switch on the MSVC Rust toolchain; remaining commands are placeholders pending later milestones.
 
 Baseline numbers are prototype (mock-state) measurements, not release targets.
@@ -126,16 +128,25 @@ At M5 the main line is decided after measured comparison of bundle size, memory 
 
 ## Roadmap
 
-- **M0** — shared frontend layer, contract, browser-side bridge mock.
-- **M1** — Tauri and MyGo shell skeletons loading the same web frontend.
-- **M2** — core services: theme scheduling, color temperature, brightness.
-- **M3** — wallpaper scheduling across monitors.
-- **M4** — system integration: tray, hotkey, auto-start, break reminders, suspend.
-- **M5** — packaging benchmark and main-line stack decision.
+- **M0** — shared frontend layer, contract, browser-side bridge mock. **Done on `main`.**
+- **M1** — Tauri and MyGo shell skeletons loading the same web frontend. **Branch-only, not merged to `main`.**
+- **M2** — core services: theme scheduling, color temperature, brightness. **Backend not connected.**
+- **M3** — wallpaper scheduling across monitors. **Mock placeholder only.**
+- **M4** — system integration: tray, hotkey, auto-start, break reminders, suspend. **Shell branch / cloud mock only.**
+- **M5** — packaging benchmark and main-line stack decision. **Not started.**
 
-## Status
+## Milestone status
 
-This is a high-fidelity frontend prototype. Backend scheduling, color temperature, brightness, wallpaper, reminders, auto-start, hotkey and update paths are **not connected yet**. Demo figures are illustrative and do not represent real system behavior.
+| Milestone | Status | Notes |
+|---|---|---|
+| M0 — shared frontend, contract, browser-side bridge mock | **Done, on `main`** (PR #1–#6) | Two-window prototype, 4 styles × light/dark, zh/en i18n (155 keys), 30-field schema, 23 commands, 9 events, 23 in-memory mock handlers. |
+| M1 — Tauri / MyGo shell skeletons | **Branch-only, not merged to `main`** | Code on branches `app/mygo-shell` (Go WebView2) and `app/tauri-shell` (Tauri v2). Not buildable or verifiable on the cloud Linux host; shell-side completion is unverified here. |
+| M2 — theme scheduling, color temperature, brightness | **Backend not connected** | Frontend carries config fields, presets and mock handlers only. This repo contains no sunrise/sunset calculation, no day-night curve interpolation, and no real OS theme / color-temperature / brightness chain. |
+| M3 — wallpaper scheduling across monitors | **Mock placeholder** | Wallpaper commands return placeholder values. |
+| M4 — tray, hotkey, auto-start, break reminders, suspend | **Shell branch / cloud mock only** | Real tray residency, hotkey, auto-start and notifications are shell-side work; the cloud bridge has mock timers for reminder and suspend recovery only. |
+| M5 — packaging benchmark, main-line stack decision | **Not started** | No installer, no measured bundle / memory / startup figures. |
+
+The day-night scheduling engine (sunrise/sunset math, curve interpolation, temperature/brightness follow) is a design target, not yet implemented. This is a high-fidelity frontend prototype; backend scheduling, color temperature, brightness, wallpaper, reminders, auto-start, hotkey and update paths are **not connected yet**. Demo figures are illustrative and do not represent real system behavior.
 
 ## Boundaries & privacy
 
@@ -158,7 +169,7 @@ This is a high-fidelity frontend prototype. Backend scheduling, color temperatur
 │   ├── js/vines.js               # Donate-card pixel vine data
 │   └── assets/                  # Referenced assets (aligned with root assets, no duplication)
 ├── shared/contract/              # Framework-neutral settings / commands / events / bridge types
-├── app/                          # Desktop shell tracks: mygo/ (Go WebView2), tauri/ (Tauri v2 skeleton)
+├── app/                          # Shell branches only: mygo/ (Go WebView2), tauri/ (Tauri v2); not on main
 ├── LightSwitch-Tauri原型.html    # Legacy single-file reference (not the active source)
 ├── LICENSE                       # MIT license
 ├── CONTRIBUTING.md               # Contribution guide
